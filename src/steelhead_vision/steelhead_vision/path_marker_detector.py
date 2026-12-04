@@ -134,10 +134,11 @@ class PathMarkerDetector(Node):
         detection.lateral_offset = float((dx * -vy + dy * vx) / (width / 2.0))
         detection.centroid_y = float(dy / (height / 2.0))
 
-        cv2.drawContours(image, [contour], -1, (0, 255, 0), 2)
-        start = (int(x0), int(y0))
-        end = (int(x0 + 100 * vx), int(y0 + 100 * vy))
-        cv2.arrowedLine(image, start, end, (0, 0, 255), 3, tipLength=0.3)
+        if self.debug_publisher.get_subscription_count() > 0:
+            cv2.drawContours(image, [contour], -1, (0, 255, 0), 2)
+            start = (int(x0), int(y0))
+            end = (int(x0 + 100 * vx), int(y0 + 100 * vy))
+            cv2.arrowedLine(image, start, end, (0, 0, 255), 3, tipLength=0.3)
 
 
 def main(args=None):
