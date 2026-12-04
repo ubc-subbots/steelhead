@@ -38,4 +38,4 @@ This package is for creating launch files and utilities needed for launching the
 
 - Logan Fillo (logan.fillo@gmail.com)
 - Dorson Tang (dorsontang123@gmail.com)
-- Eddie Yoshie
+- Eddie Yoshie (eddieyoshie@gmail.com)
