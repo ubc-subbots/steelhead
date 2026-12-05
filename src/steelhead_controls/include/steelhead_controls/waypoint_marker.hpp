@@ -11,6 +11,10 @@
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include <tf2/convert.hpp>
 #include "steelhead_interfaces/msg/waypoint.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
+#include "nav_msgs/msg/path.hpp"
+#include <algorithm>
+#include <cmath>
 #include <math.h>
 
 namespace steelhead_controls
@@ -48,10 +52,17 @@ namespace steelhead_controls
          */
         void waypoint_callback(const steelhead_interfaces::msg::Waypoint::SharedPtr msg);
 
+        /** Publish RViz PoseStamped goal and Path when subscribers are connected.
+         */
+        void publish_visualization();
+
         // Current waypoint status
         rclcpp::Publisher<steelhead_interfaces::msg::Waypoint>::SharedPtr publisher_;
         // Goal minus current state. For the PID Controller
         rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr error_publisher_;
+        // RViz visualization publishers
+        rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr goal_pose_publisher_;
+        rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_publisher_;
         // Current state of AUV
         rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr state_subscription_;
         // New goal
@@ -59,13 +70,13 @@ namespace steelhead_controls
 
         bool waypoint_set_;                         // Whether a waypoint is set
         steelhead_interfaces::msg::Waypoint waypoint_; // Destination waypoint pose
-        double waypoint_roll, waypoint_pitch, waypoint_yaw; // Waypoint orientation in RPY
         double distance_roll, distance_pitch, distance_yaw; // Waypoint distance orientation in RPY
         geometry_msgs::msg::Pose current_pose_;     // AUV current pose
         rclcpp::Time last_stable_start_time_;       // Time stamp of the last time meeting waypoint criteria
         bool waypoint_achieved_;                    // Whether a waypoint is achieved
         bool waypoint_being_achieved_;              // Whether the AUV is within 'distance' to the destination
         geometry_msgs::msg::Pose error_pose_;       // Error of goal minus current pose
+        nav_msgs::msg::Path waypoint_path_;         // History of target waypoints for RViz Path display
 
     };
 
