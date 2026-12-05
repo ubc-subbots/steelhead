@@ -15,7 +15,12 @@ target_include_directories(steelhead_sensors PRIVATE
   $<INSTALL_INTERFACE:include>
 )
 target_compile_definitions(steelhead_sensors PRIVATE "STEELHEAD_SENSORS_CPP_BUILDING_DLL")
-target_link_libraries(steelhead_sensors PUBLIC rclcpp::rclcpp rclcpp_components::component std_msgs::std_msgs)
+target_link_libraries(steelhead_sensors PUBLIC 
+    rclcpp::rclcpp 
+    rclcpp_components::component 
+    std_msgs::std_msgs 
+)
+
 rclcpp_components_register_node(steelhead_sensors PLUGIN "steelhead_sensors::SerialSubscriber" EXECUTABLE serial_subscriber_node)
 
 install(TARGETS steelhead_sensors

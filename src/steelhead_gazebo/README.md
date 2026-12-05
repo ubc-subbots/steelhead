@@ -158,6 +158,15 @@ Run `ros2 launch steelhead_gazebo train_yolo_launch.py` to start training the mo
     ### Published Topics
     - `drivers/depth_sensor` (`steelhead_interfaces/msg/DepthSensor`) : Contains depth, pressure and temperature. Depth will be the only thing mocked from this plugin, the others are rubbish. Importantly, this plugin assumes that z=0 is the surface of the water.
 
+
+- `hydrophone_sensor`: ros2 node that mocks relative angles between the robot and available pingers using gazebo robot position.
+
+    ### Published Topics
+    - `/drivers/hydrophone_sensor` (`steelhead_interfaces/msg/HydrophoneFeedback`) : Contains a list of `stealhead_interfaces/msg/PingerAngle` which contain a name (the pinger) and an angle (in radians, 0 from robot heading) between the robot heading and the pinger.
+
+    ### Subscribed Topics
+    - `/state` (`nav_msgs/msg/Odometry.msg`) : Steelhead Gazebo position
+
 ## Services 
 - `actuators_command_simulation` : A service for simulation actuators commands in Gazebo. Should run parallel to actuators_command in steelhead_simulation and accept the same inputs.
     ### Serviced Topics

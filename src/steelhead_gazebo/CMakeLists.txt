@@ -37,10 +37,46 @@ find_package(ros_gz_interfaces REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(tf2 REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
 find_package(ament_index_cpp REQUIRED)
+
+find_package(gz_msgs_vendor REQUIRED)
+find_package(gz_transport_vendor REQUIRED)
+find_package(gz-msgs REQUIRED)
+find_package(gz-transport REQUIRED)
 
 include_directories(include)
 include_directories(${OpenCV_INCLUDE_DIRS})
+
+# hydrophone_sensor
+add_library(hydrophone_sensor SHARED src/hydrophone_sensor.cpp)
+target_include_directories(hydrophone_sensor PUBLIC 
+  include
+  ${rclcpp_INCLUDE_DIRS}
+)
+target_link_libraries(hydrophone_sensor 
+  ${rclcpp_LIBRARIES}
+  rclcpp::rclcpp
+  rclcpp_components::component
+  std_msgs::std_msgs 
+  gz-msgs::gz-msgs
+  gz-transport::core
+  nav_msgs::nav_msgs
+  tf2::tf2
+  tf2_geometry_msgs::tf2_geometry_msgs
+  steelhead_interfaces::steelhead_interfaces
+)
+ament_export_libraries(hydrophone_sensor)
+install(TARGETS hydrophone_sensor
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+rclcpp_components_register_node(
+    hydrophone_sensor
+    PLUGIN "steelhead_gazebo::HydrophoneSensor"
+    EXECUTABLE hydrophone_sensor_node
+)
 
 # pressure_sensor
 add_library(pressure_sensor SHARED src/pressure_sensor.cpp)
