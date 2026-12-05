@@ -28,10 +28,10 @@
 
       <collision name="pinger_collision">
         <geometry>
-          <mesh>
-            <uri>model://competition_pinger/meshes/pinger_hitbox.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
-          </mesh>
+          <cylinder>
+            <radius>0.508</radius>
+            <length>1.842</length>
+          </cylinder>
         </geometry>
       </collision>
 
