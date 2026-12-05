@@ -19,6 +19,7 @@ find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
@@ -30,6 +31,7 @@ add_library(steelhead_mission_tasks SHARED
   src/register_nodes.cpp
   src/tasks/drive_for.cpp
   src/tasks/gate_task.cpp
+  src/tasks/simple_waypoint_nav.cpp
 )
 
 target_include_directories(steelhead_mission_tasks PUBLIC
@@ -40,6 +42,7 @@ target_include_directories(steelhead_mission_tasks PUBLIC
 target_link_libraries(steelhead_mission_tasks PUBLIC
   behaviortree_cpp::behaviortree_cpp
   rclcpp::rclcpp
+  nav_msgs::nav_msgs
   sensor_msgs::sensor_msgs
   tf2::tf2
   steelhead_interfaces::steelhead_interfaces
@@ -86,6 +89,7 @@ ament_export_libraries(steelhead_mission_tasks)
 ament_export_dependencies(
   behaviortree_cpp
   rclcpp
+  nav_msgs
   sensor_msgs
   tf2
   steelhead_interfaces
