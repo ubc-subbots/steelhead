@@ -7,11 +7,14 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(steelhead_interfaces REQUIRED)
-find_package(gz-transport REQUIRED)
-find_package(gz-msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+
+find_package(gz_msgs_vendor REQUIRED)
+find_package(gz_transport_vendor REQUIRED)
+find_package(gz-msgs REQUIRED)
+find_package(gz-transport REQUIRED)
 
 include_directories(include)
 
@@ -25,8 +28,8 @@ target_link_libraries(steelhead_sensors PUBLIC
     rclcpp::rclcpp 
     rclcpp_components::component 
     std_msgs::std_msgs 
-    gz-transport::core 
-    gz-msgs::core 
+    gz-msgs::gz-msgs
+    gz-transport::core
     nav_msgs::nav_msgs
     tf2::tf2
     tf2_geometry_msgs::tf2_geometry_msgs
