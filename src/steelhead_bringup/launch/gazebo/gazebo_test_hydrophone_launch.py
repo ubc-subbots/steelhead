@@ -62,7 +62,7 @@ def generate_launch_description():
     )
 
     hydrophone = Node(
-        package='steelhead_sensors',
+        package='steelhead_gazebo',
         executable='hydrophone_sensor_node',
         output='screen'
     )

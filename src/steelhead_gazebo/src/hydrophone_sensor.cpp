@@ -1,4 +1,4 @@
-#include "steelhead_sensors/hydrophone_sensor.hpp"
+#include "steelhead_gazebo/hydrophone_sensor.hpp"
 
 #include "steelhead_interfaces/msg/hydrophone_feedback.hpp"
 #include "steelhead_interfaces/msg/pinger_angle.hpp"
@@ -10,7 +10,7 @@
 
 using std::placeholders::_1;
 
-namespace steelhead_sensors
+namespace steelhead_gazebo
 {
 
 // Constructor with readonly references options
@@ -27,7 +27,7 @@ HydrophoneSensor::HydrophoneSensor(const rclcpp::NodeOptions & options)
     robot_pose_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
       "/steelhead/state", 10, std::bind(&HydrophoneSensor::robot_callback, this, _1));
     
-    publisher_ = this->create_publisher<steelhead_interfaces::msg::HydrophoneFeedback>("sensors/hydrophone_sensor/angle", rclcpp::QoS(10));
+    publisher_ = this->create_publisher<steelhead_interfaces::msg::HydrophoneFeedback>("/steelhead/drivers/hydrophone_sensor", rclcpp::QoS(10));
 
     RCLCPP_INFO(this->get_logger(), "Hydrophone Sensor succesfully started!");
 }
@@ -50,11 +50,7 @@ void HydrophoneSensor::robot_callback(
     double roll, pitch;
     tf2::Matrix3x3(q).getRPY(roll, pitch, robot_yaw_);
 
-    robot_received_ = true;
-
-    if (pinger_received_) {
-        calculate_relative_position();
-    }
+    calculate_relative_position();
 }
 
 
@@ -62,7 +58,6 @@ void HydrophoneSensor::pinger_callback(const gz::msgs::Pose_V & msg)
 {
     // Clear the dictionary of pingers before updating it with new data
     pingers_.clear();
-    pinger_received_ = false;
 
     // Name is provided for future reference?
     for (const auto & pose : msg.pose()) {
@@ -74,20 +69,13 @@ void HydrophoneSensor::pinger_callback(const gz::msgs::Pose_V & msg)
         }
     }
 
-    if (!pingers_.empty()) {
-        pinger_received_ = true;
-    }
-
-    if (robot_received_ && pinger_received_) {
-        calculate_relative_position();
-    }
+    calculate_relative_position();
 }
 
 
 void HydrophoneSensor::calculate_relative_position()
 {
     auto feedback_msg = steelhead_interfaces::msg::HydrophoneFeedback();
-
 
     for (const auto & [name, position] : pingers_) {
         steelhead_interfaces::msg::PingerAngle pinger;
@@ -110,7 +98,7 @@ void HydrophoneSensor::calculate_relative_position()
 }
 
     
-} // namespace steelhead_sensors
+} // namespace steelhead_gazebo
 
 int main(int argc, char *argv[])
 {
@@ -118,7 +106,7 @@ int main(int argc, char *argv[])
     {
         rclcpp::init(argc, argv);
         auto options = rclcpp::NodeOptions();
-        rclcpp::spin(std::make_shared<steelhead_sensors::HydrophoneSensor>(options));
+        rclcpp::spin(std::make_shared<steelhead_gazebo::HydrophoneSensor>(options));
         rclcpp::shutdown();
     }
     catch (rclcpp::exceptions::RCLError const &)
