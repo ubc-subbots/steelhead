@@ -9,6 +9,7 @@ This file contains critical context, rules, and learnings for AI agents working 
 * **Clean Artifacts:** Never leave behind temporary scratch scripts (like `fix_plugin.py`), dummy comments, or conversational AI placeholders in the codebase (e.g., `// Add your code here`). If you create scratch scripts, delete them before finishing your turn.
 * **Documentation:** If you are changing functionality of a package, make sure to check its README.md to see if the documentation needs to be updated. Similarly, creating a new package requires a README.md to be created describing its functionality. Use steelhead_controls README.md as a basis.
 * **Accountability:** AI is infamous for hallucinating outdated ROS 2 or Gazebo Classic code. Always double-check API versions and documentation before applying fixes. Do not introduce breaking changes to APIs without verifying they exist in ROS 2 Lyrical or Gazebo Jetty.
+* **Reproducability** If a request is made to implement something, check if there exists a skill that exists for it. For example, if asked to make a mission to go to a certain waypoint, you check `.agents/skills` and find the `create-task-node` skill and use it.
 
 ## 2. Gazebo Jetty & ROS 2 Migration Gotchas
 The physics engine has undergone two major rebrandings (Gazebo Classic -> Ignition -> Gazebo Sim/Jetty). 

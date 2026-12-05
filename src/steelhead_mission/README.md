@@ -16,7 +16,7 @@ To launch the `mission_runner` node with a specific mission XML file (defaults t
 
 To run the Gazebo competition task simulations driven by `mission_runner`:
 
-    ros2 launch steelhead_bringup gazebo_test_mission_launch.py world:=competition.world mission:=gate_only.xml
+    ros2 launch steelhead_bringup gazebo_test_mission_launch.py world:=<WORLD>.world mission:=<MISSION>.xml
 
 ### Monitoring
 
@@ -26,8 +26,9 @@ The node automatically uploads its status to the local network when ran. Downloa
 
 All task nodes are compiled into `libsteelhead_mission_tasks.so` and registered in `mission::registerTaskNodes`:
 
-- `<Gate>` (`mission::GateTask`) : Front-camera YOLO alignment (`label`, `center_offset`, `pass_timeout`) and forward drive through the gate.
-- `<DriveFor>` (`mission::DriveFor`) : Timed open-loop wrench command (`force_x`, `force_y`, `force_z`, `torque_x`, `torque_y`, `torque_z`, `duration`, `full_override`).
+- `<Gate>` : Front-camera YOLO alignment and forward drive through the gate.
+- `<DriveFor>` : Timed open-loop wrench command.
+- `<SimpleWaypointNav>` : Publishes a single target waypoint to `controls/waypoint_marker/set` and waits for `controls/waypoint_marker/current_goal` to report completion. 
 
 ## Creating a New Mission XML
 
