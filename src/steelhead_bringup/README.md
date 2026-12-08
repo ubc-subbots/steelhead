@@ -33,6 +33,7 @@ This package is for creating launch files and utilities needed for launching the
     - `vision`: Launches the basics required for computer vision within the robot, alongside a visualization of what the robot "sees".
     - `hover`: Launches the basics required for the robot to hover in place within the pool, with support for teleoperation.
     - `hardcode_pipeline`: Runs the same hard coded competition mission (`competition_hardcode.xml`) as the pool test version, but WITHIN GAZEBO.
+    - `slam`: Launches the competition Gazebo world, hover controls, keyboard teleop, and the RTAB-Map RGB-D SLAM launch from `steelhead_localization`. Also launches rviz with configurations made to visualize mapping and localization. RTAB-Map-specific parameters and camera transforms are kept in `steelhead_localization/launch/rtab_map_launch.py`.
 
 ## Contributors
 
