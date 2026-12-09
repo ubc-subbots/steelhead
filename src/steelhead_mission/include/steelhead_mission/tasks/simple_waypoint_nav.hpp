@@ -1,0 +1,132 @@
+#ifndef STEELHEAD_MISSION__TASKS__SIMPLE_WAYPOINT_NAV
+#define STEELHEAD_MISSION__TASKS__SIMPLE_WAYPOINT_NAV
+
+#include <cmath>
+#include <cstdint>
+#include <string>
+
+#include "behaviortree_cpp/action_node.h"
+#include "nav_msgs/msg/odometry.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "tf2/LinearMath/Quaternion.hpp"
+
+#include "steelhead_interfaces/msg/waypoint.hpp"
+
+
+namespace mission
+{
+
+
+    /** Behavior tree action node that navigates the AUV to a single defined waypoint pose.
+     *
+     * Accepts a target pose and waypoint tolerances via XML input ports, publishes the
+     * target to waypoint_marker, and waits for waypoint_marker to report completion.
+     */
+    class SimpleWaypointNav : public BT::StatefulActionNode
+    {
+        public:
+
+
+            /** Construct the SimpleWaypointNav action node.
+             *
+             * @param name XML node instance name.
+             * @param config BehaviorTree.CPP node configuration and ports.
+             * @param node Shared ROS 2 node used for subscriptions, publishing, and clock access.
+             */
+            SimpleWaypointNav(
+                const std::string & name,
+                const BT::NodeConfig & config,
+                rclcpp::Node::SharedPtr node);
+
+
+            /** Declare the input ports accepted by SimpleWaypointNav in mission XMLs.
+             *
+             * @return List of input ports with default values.
+             */
+            static BT::PortsList providedPorts();
+
+
+            /** Read target pose and waypoint ports and publish the waypoint goal.
+             *
+             * @return BT::NodeStatus::RUNNING.
+             */
+            BT::NodeStatus onStart() override;
+
+
+            /** Monitor waypoint_marker completion and retry publishing until acknowledged.
+             *
+             * @return BT::NodeStatus::RUNNING while navigating/holding, or
+             *         BT::NodeStatus::SUCCESS when waypoint_marker reports success.
+             */
+            BT::NodeStatus onRunning() override;
+
+
+            /** Command a zero-duration STABILIZE waypoint at current odometry when halted.
+             */
+            void onHalted() override;
+
+
+        private:
+
+
+            /** Cache the latest current goal status from waypoint_marker.
+             *
+             * @param msg Latest Waypoint message published on current_goal.
+             */
+            void currentGoalCallback(
+                const steelhead_interfaces::msg::Waypoint::SharedPtr msg);
+
+
+            /** Cache the latest filtered odometry state of the AUV.
+             *
+             * @param msg Latest Odometry message from UKF.
+             */
+            void odometryCallback(const nav_msgs::msg::Odometry::SharedPtr msg);
+
+
+            /** Construct a Waypoint message from the latched port values.
+             *
+             * @return Populated Waypoint message ready to publish to waypoint_marker.
+             */
+            steelhead_interfaces::msg::Waypoint buildTargetWaypoint() const;
+
+
+            /** Check whether a current_goal message matches the active target waypoint.
+             *
+             * @param goal Waypoint status message from waypoint_marker.
+             * @return True if pose, type, and duration match target_waypoint_.
+             */
+            bool matchesTargetWaypoint(
+                const steelhead_interfaces::msg::Waypoint & goal) const;
+
+
+            static constexpr double PUBLISH_RETRY_PERIOD_SEC = 0.5;
+
+            rclcpp::Node::SharedPtr node_;
+            rclcpp::Publisher<steelhead_interfaces::msg::Waypoint>::SharedPtr waypoint_set_pub_;
+            rclcpp::Subscription<steelhead_interfaces::msg::Waypoint>::SharedPtr current_goal_sub_;
+            rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+
+            steelhead_interfaces::msg::Waypoint::SharedPtr latest_goal_;
+            nav_msgs::msg::Odometry::SharedPtr latest_odom_;
+
+            double target_x_;
+            double target_y_;
+            double target_z_;
+            double target_roll_;
+            double target_pitch_;
+            double target_yaw_;
+            double pos_tolerance_;
+            double angle_tolerance_;
+            double duration_;
+            uint8_t waypoint_type_;
+
+            steelhead_interfaces::msg::Waypoint target_waypoint_;
+            rclcpp::Time last_publish_time_;
+            bool goal_acknowledged_;
+    };
+
+
+} // namespace mission
+
+#endif  //STEELHEAD_MISSION__TASKS__SIMPLE_WAYPOINT_NAV

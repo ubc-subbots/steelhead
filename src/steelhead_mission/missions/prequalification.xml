@@ -1,0 +1,52 @@
+<root BTCPP_format="4" main_tree_to_execute="PrequalificationMission">
+  <BehaviorTree ID="PrequalificationMission">
+    <Timeout msec="300000">
+      <Sequence name="prequalification_loop">
+        <SimpleWaypointNav name="dive_to_depth"
+                           x="0.0" y="0.0" z="-1.2"
+                           yaw="0.0"
+                           pos_tolerance="0.3" angle_tolerance="0.2"
+                           duration="1.0"/>
+
+        <!-- Pass through the prequalification gate -->
+        <SimpleWaypointNav name="pass_gate"
+                           x="7.5" y="0.0" z="-1.2"
+                           yaw="0.0"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <!-- Loop around gate in diamond shape -->
+        <SimpleWaypointNav name="pole_right"
+                           x="10.0" y="-2.5" z="-1.2"
+                           yaw="-0.7854"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="pole_back"
+                           x="12.5" y="0.0" z="-1.2"
+                           yaw="0.7854"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="pole_left"
+                           x="10.0" y="2.5" z="-1.2"
+                           yaw="2.3562"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="pole_front"
+                           x="7.5" y="0.0" z="-1.2"
+                           yaw="-2.3562"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <!-- Return to start -->
+        <SimpleWaypointNav name="align_gate_return"
+                           x="5.5" y="0.0" z="-1.2"
+                           yaw="3.14159"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="return_through_gate_and_hover"
+                           x="0.0" y="0.0" z="-1.2"
+                           yaw="3.14159"
+                           pos_tolerance="0.4" angle_tolerance="0.25"
+                           duration="5.0"/>
+      </Sequence>
+    </Timeout>
+  </BehaviorTree>
+</root>
