@@ -79,15 +79,16 @@ Where `<MODEL>` is the URDF file name (without `.urdf`) within `steelhead_contro
 
   - `controls/waypoint_marker/current_goal` (`steelhead_interfaces/Waypoint`) : Current target waypoint
   - `controls/input_pose` (`geometry_msgs/Pose`) : Error to target pose. For navigation.
+  - `controls/waypoint_marker/goal_pose` (`geometry_msgs/PoseStamped`) : Active target waypoint pose for RViz `Pose` display.
+  - `controls/waypoint_marker/path` (`nav_msgs/Path`) : History of waypoint poses for RViz `Path` display.
 
   ### Notes
 
-  - Initially, no goal is set.
+  - Initially, no goal is set (zero position error and an identity quaternion are published to `input_pose`).
   - When a goal is set, the waypoint marker continuously monitors AUV state to determine whether the goal is achieved
-    - If a goal is set, attempts to set the same goal is ignored
-    - After a goal is achieved, it returns to the 'no goal' state
+    - If a goal is set, attempts to set the same goal (same pose, type, duration, and position tolerance) are ignored
+    - After a goal is achieved, it continues holding the last achieved waypoint pose on `input_pose` until a new goal is set
     - Success is determined by the 'current_goal' topic, in the 'success' field of the waypoint messages
-  - When no goal is set, Poses with all zeros are published to the 'input_pose' topic, indicating that the AUV should not move
 
 - `trajectory_generator` : A standalone node that generates a set of waypoints based on current pose, destination pose, and trajectory type.
 

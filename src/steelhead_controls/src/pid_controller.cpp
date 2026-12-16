@@ -13,7 +13,6 @@ namespace steelhead_controls
   PidController::PidController(const rclcpp::NodeOptions & options) 
   : Node("pid_controller", options)
   {
-    last_time_ = std::chrono::high_resolution_clock::now();
     auto control_loop_time = 5ms;
     control_loop_timer_ = create_wall_timer(control_loop_time, 
       std::bind(&PidController::control_loop, this));
@@ -93,18 +92,37 @@ namespace steelhead_controls
   void PidController::pose_update(const geometry_msgs::msg::Pose::SharedPtr msg)
   {
     cur_pose = msg;
+    has_new_pose_ = true;
   }
 
   void PidController::control_loop()
   {
-    if (!cur_pose)
+    if (!cur_pose || !has_new_pose_)
     {
       return;
     }
 
-    auto now = std::chrono::high_resolution_clock::now();
-    float dt = 
-      std::chrono::duration_cast<std::chrono::microseconds>(now - last_time_).count() / 1e6;
+    rclcpp::Time now = this->now();
+    if (now.nanoseconds() == 0)
+    {
+      return;
+    }
+
+    has_new_pose_ = false;
+    if (!has_last_pose_time_)
+    {
+      last_pose_time_ = now;
+      has_last_pose_time_ = true;
+      return;
+    }
+
+    float dt = static_cast<float>((now - last_pose_time_).seconds());
+    if (dt <= 1e-4f)
+    {
+      return;
+    }
+    dt = std::min(dt, 0.5f);
+    last_pose_time_ = now;
 
     tf2::Quaternion current_pose_q(
       cur_pose->orientation.x,
@@ -128,8 +146,6 @@ namespace steelhead_controls
     float torqueX = pid_roll.update(roll_error, dt);
     float torqueY = pid_pitch.update(pitch_error, dt);
     float torqueZ = pid_yaw.update(yaw_error, dt);
-
-    last_time_ = std::chrono::high_resolution_clock::now();
 
     geometry_msgs::msg::Wrench wrenchOut;
     wrenchOut.force.x = forceX;

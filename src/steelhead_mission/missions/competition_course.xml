@@ -1,0 +1,93 @@
+<root BTCPP_format="4" main_tree_to_execute="CompetitionCourseMission">
+  <BehaviorTree ID="CompetitionCourseMission">
+    <Timeout msec="420000">
+      <Sequence name="competition_course">
+        <!-- Dive to cruise depth (clears gate top bar and cleanup table top at z=-1.29) -->
+        <SimpleWaypointNav name="dive_to_depth"
+                           x="0.0" y="0.0" z="-0.9"
+                           yaw="0.0"
+                           pos_tolerance="0.3" angle_tolerance="0.2"
+                           duration="1.0"/>
+
+        <!-- Pass through the +Y half of competition_gate (x=3.44, y in [-0.19, 1.38]) -->
+        <SimpleWaypointNav name="pass_gate"
+                           x="4.8" y="0.55" z="-0.9"
+                           yaw="0.11"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <!-- Weave through all 3 slalom rows keeping the red center pole on the +Y (left) side -->
+        <SimpleWaypointNav name="slalom_row_1"
+                           x="6.34" y="0.96" z="-0.9"
+                           yaw="0.26"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="slalom_row_2"
+                           x="8.34" y="-0.54" z="-0.9"
+                           yaw="-0.64"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="slalom_row_3"
+                           x="10.34" y="0.46" z="-0.9"
+                           yaw="0.46"
+                           pos_tolerance="0.4" angle_tolerance="0.25"/>
+
+        <!-- Transit toward octagon, staying north of dropper (12.79,-1.32) and tagging (14.90,-0.62) -->
+        <SimpleWaypointNav name="transit_to_octagon"
+                           x="13.5" y="1.69" z="-0.9"
+                           yaw="0.37"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <!-- Center under octagon (center 16.48, 1.69, radius ~1.31 m) before surfacing -->
+        <SimpleWaypointNav name="enter_octagon_submerged"
+                           x="16.48" y="1.69" z="-0.9"
+                           yaw="0.0"
+                           pos_tolerance="0.35" angle_tolerance="0.25"
+                           duration="1.0"/>
+
+        <!-- Surface inside the octagon and hold -->
+        <SimpleWaypointNav name="surface_in_octagon"
+                           x="16.48" y="1.69" z="-0.05"
+                           yaw="0.0"
+                           pos_tolerance="0.35" angle_tolerance="0.3"
+                           duration="3.0"/>
+
+        <!-- Submerge below octagon rim and turn toward the clear return lane -->
+        <SimpleWaypointNav name="submerge_from_octagon"
+                           x="16.48" y="1.69" z="-0.9"
+                           yaw="2.3562"
+                           pos_tolerance="0.4" angle_tolerance="0.25"
+                           duration="1.0"/>
+
+        <!-- Clear return lane north (+Y) of the slalom poles (max pole y=3.21) -->
+        <SimpleWaypointNav name="return_north_east"
+                           x="13.5" y="4.2" z="-0.9"
+                           yaw="2.3562"
+                           pos_tolerance="0.5" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="return_north_west"
+                           x="5.0" y="4.2" z="-0.9"
+                           yaw="3.14159"
+                           pos_tolerance="0.5" angle_tolerance="0.25"/>
+
+        <!-- Line up with gate between slalom (x=6.34) and gate (x=3.44) -->
+        <SimpleWaypointNav name="return_align_gate"
+                           x="5.0" y="0.55" z="-0.9"
+                           yaw="-1.5708"
+                           pos_tolerance="0.45" angle_tolerance="0.25"/>
+
+        <SimpleWaypointNav name="return_face_home"
+                           x="5.0" y="0.55" z="-0.9"
+                           yaw="3.14159"
+                           pos_tolerance="0.45" angle_tolerance="0.25"
+                           duration="0.5"/>
+
+        <!-- Return through gate to home and hover -->
+        <SimpleWaypointNav name="return_home_and_hover"
+                           x="0.0" y="0.0" z="-0.9"
+                           yaw="3.14159"
+                           pos_tolerance="0.4" angle_tolerance="0.25"
+                           duration="5.0"/>
+      </Sequence>
+    </Timeout>
+  </BehaviorTree>
+</root>

@@ -29,10 +29,11 @@ This package is for creating launch files and utilities needed for launching the
 
 - `gazebo_test_x_launch.py` : Series of launch files within Gazebo.
 
-    - `mission`: Runs the BehaviorTree.CPP `mission_runner` (`steelhead_mission`) inside a Gazebo competition world with YOLO detection, controls, and actuators simulation. Requires `world:=<world_file>` (e.g. `competition_task_gate.world`) and `mission:=<mission_file>` (e.g. `gate_only.xml`).
+    - `mission`: Runs the BehaviorTree.CPP `mission_runner` (`steelhead_mission`) inside a Gazebo competition world with YOLO detection, controls, and actuators simulation. Requires `world:=<world_file>` (e.g. `competition_task_gate.world`) and `mission:=<mission_file>` (e.g. `gate_only.xml`). Pass `use_waypoints:=true` to run UKF `state_estimator`, and `waypoint_marker` instead of `hover_at_depth`.
     - `vision`: Launches the basics required for computer vision within the robot, alongside a visualization of what the robot "sees".
     - `hover`: Launches the basics required for the robot to hover in place within the pool, with support for teleoperation.
     - `hardcode_pipeline`: Runs the same hard coded competition mission (`competition_hardcode.xml`) as the pool test version, but WITHIN GAZEBO.
+    - `slam`: Launches the competition Gazebo world, hover controls, keyboard teleop, and the RTAB-Map RGB-D SLAM launch from `steelhead_localization`. Also launches rviz with configurations made to visualize mapping and localization. RTAB-Map-specific parameters and camera transforms are kept in `steelhead_localization/launch/rtab_map_launch.py`.
 
 ## Contributors
 

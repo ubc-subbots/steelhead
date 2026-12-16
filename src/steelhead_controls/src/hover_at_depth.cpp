@@ -61,7 +61,7 @@ namespace steelhead_controls
         if (pressure_sensor_ != nullptr && imu_ != nullptr) {
             if (adjustments_->type == steelhead_interfaces::msg::HoverAdjustment::PARTIAL) {
                 geometry_msgs::msg::Pose pose;
-                pose.position.x = adjustments_->input.force.x;
+                pose.position.x = adjustments_->input.force.x / 20.0;
                 pose.position.y = adjustments_->input.force.y;
                 // add a field for adjustments for full or partial
             

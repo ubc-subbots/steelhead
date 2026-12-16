@@ -3,6 +3,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -19,6 +20,14 @@ def generate_launch_description():
     mission_arg = DeclareLaunchArgument(
         "mission",
         description="Behavior tree XML file in steelhead_mission/missions or absolute path",
+    )
+
+    use_waypoints_arg = DeclareLaunchArgument(
+        "use_waypoints",
+        default_value="false",
+        description=(
+            "Use UKF state_estimator and waypoint_marker instead of hover_at_depth"
+        ),
     )
 
     gazebo = IncludeLaunchDescription(
@@ -47,6 +56,7 @@ def generate_launch_description():
         executable="hover_at_depth",
         parameters=[{"depth": 1.0, "hold_yaw": True}],
         namespace="steelhead",
+        condition=UnlessCondition(LaunchConfiguration("use_waypoints")),
     )
 
     pid_controller = IncludeLaunchDescription(
@@ -58,6 +68,30 @@ def generate_launch_description():
             )
         ),
         launch_arguments={"use_sim_time": "true"}.items(),
+    )
+
+    state_estimator = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_localization"),
+                "launch",
+                "state_estimator_launch.py",
+            )
+        ),
+        launch_arguments={"use_sim_time": "true"}.items(),
+        condition=IfCondition(LaunchConfiguration("use_waypoints")),
+    )
+
+    waypoint_marker = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_controls"),
+                "launch",
+                "waypoint_marker_launch.py",
+            )
+        ),
+        launch_arguments={"use_sim_time": "true"}.items(),
+        condition=IfCondition(LaunchConfiguration("use_waypoints")),
     )
 
     rviz_config_file = os.path.join(
@@ -122,11 +156,14 @@ def generate_launch_description():
 
     ld.add_action(world_arg)
     ld.add_action(mission_arg)
+    ld.add_action(use_waypoints_arg)
     ld.add_action(gazebo)
     ld.add_action(state_publisher)
     ld.add_action(thrust_allocator)
     ld.add_action(hover_script)
     ld.add_action(pid_controller)
+    ld.add_action(state_estimator)
+    ld.add_action(waypoint_marker)
     ld.add_action(rviz)
     ld.add_action(mission_runner)
     ld.add_action(yolo_detector)

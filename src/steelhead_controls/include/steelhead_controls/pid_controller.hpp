@@ -33,7 +33,9 @@ private:
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_callback_handle_;
     rcl_interfaces::msg::SetParametersResult parametersCallback(const std::vector<rclcpp::Parameter> &parameters);
 
-    std::chrono::time_point<std::chrono::high_resolution_clock> last_time_;
+    rclcpp::Time last_pose_time_;
+    bool has_last_pose_time_ = false;
+    bool has_new_pose_ = false;
     rclcpp::TimerBase::SharedPtr control_loop_timer_;
     void pose_update(const geometry_msgs::msg::Pose::SharedPtr msg);
     struct PID
@@ -50,15 +52,29 @@ private:
         float Kd = 0;
         float sum_error = 0;
         float last_error = 0;
-        float i_max = 0;  // integral clamp magnitude; <= 0 disables clamping
+        float filtered_d = 0;
+        float d_filter_tau = 0.08f;
+        float max_d_rate = 5.0f;
+        float i_max = 15.0f;  // integral clamp magnitude; <= 0 disables clamping
+        bool initialized = false;
         float update(float error, float dt)
         {
             if (!std::isfinite(error) || dt <= 0.0f) return 0.0f;
 
-            float diff_error = error - last_error;
+            if (!initialized)
+            {
+                last_error = error;
+                filtered_d = 0.0f;
+                initialized = true;
+            }
+
+            float raw_rate = std::clamp((error - last_error) / dt, -max_d_rate, max_d_rate);
+            float alpha = dt / (d_filter_tau + dt);
+            filtered_d += alpha * (raw_rate - filtered_d);
+
             sum_error += error * dt;
             if (i_max > 0.0f) sum_error = std::max(-i_max, std::min(sum_error, i_max));
-            float ret = Kp * error + Ki * sum_error + Kd * diff_error / dt;
+            float ret = Kp * error + Ki * sum_error + Kd * filtered_d;
             last_error = error;
             return std::isfinite(ret) ? ret : 0.0f;
         }
