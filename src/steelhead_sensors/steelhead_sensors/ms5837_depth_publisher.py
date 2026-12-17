@@ -3,7 +3,7 @@
 # Host-side parser for the MS5837 depth sensor read by the Radxa X4's onboard
 # RP2040 (see ../arduino/ms5837_depth_sensor). The MCU streams CSV lines
 # "depth,pressure,temperature" over USB serial; this node parses them and
-# publishes steelhead_interfaces/PressureSensor on drivers/depth_sensor.
+# publishes steelhead_interfaces/PressureSensor on drivers/pressure_sensor.
 #
 # This mirrors bno085_imu_publisher.py (same serial-over-USB pattern).
 
@@ -32,7 +32,7 @@ class Ms5837DepthPublisher(Node):
             raise
 
         self.pub_sensor = self.create_publisher(
-            PressureSensor, "drivers/depth_sensor", 10
+            PressureSensor, "drivers/pressure_sensor", 10
         )
 
         self.timer = self.create_timer(0.02, self.timer_callback)

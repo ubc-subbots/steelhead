@@ -1,12 +1,12 @@
 import rclpy
 from rclpy.node import Node
 from sshkeyboard import listen_keyboard
-from std_msgs.msg import UInt32
+from std_msgs.msg import UInt64
 
 THRUSTER_DATA_BIT_SIZE = 5
 NEUTRAL_LEVEL = 16
-VALID_MARKER = 0b10000000000000000000000000000000  # bit 31
-NUM_THRUSTERS = 6
+VALID_MARKER = 0x8000000000000000  # bit 63
+NUM_THRUSTERS = 8
 
 MIN_POWER = 1
 MAX_POWER = 15
@@ -16,10 +16,10 @@ DEFAULT_POWER = 15
 class ThrusterTest(Node):
     """
     Fires exactly one thruster at a time so you can map a physical thruster to
-    its number 1-6.
+    its number 1-8.
 
     Controls:
-        1-6            hold to run that thruster (releases -> stop)
+        1-8            hold to run that thruster (releases -> stop)
         + / =          increase power level
         - / _          decrease power level
         r              toggle forward/reverse for subsequent presses
@@ -29,12 +29,12 @@ class ThrusterTest(Node):
     def __init__(self):
         super().__init__("ssh_thruster_test")
 
-        self.pub = self.create_publisher(UInt32, "/motor_control", 10)
+        self.pub = self.create_publisher(UInt64, "/motor_control", 10)
         self.power = DEFAULT_POWER
         self.reverse = False
 
         self.get_logger().info(
-            "Thruster test started. Hold 1-6 to run a thruster, "
+            "Thruster test started. Hold 1-8 to run a thruster, "
             "'+/-' change power, 'r' reverse, space to stop."
         )
         self._print_state()
@@ -47,7 +47,7 @@ class ThrusterTest(Node):
         )
 
     def _encode(self, thruster_index):
-        """Build the packed signal with only `thruster_index` (0-5) active.
+        """Build the packed signal with only `thruster_index` (0-7) active.
 
         All other thrusters sit at neutral. thruster_index < 0 -> all neutral.
         """
@@ -64,7 +64,7 @@ class ThrusterTest(Node):
         return signal
 
     def _publish(self, thruster_index):
-        msg = UInt32()
+        msg = UInt64()
         msg.data = self._encode(thruster_index)
         self.pub.publish(msg)
 
@@ -72,7 +72,7 @@ class ThrusterTest(Node):
         self._publish(-1)
 
     def _on_press(self, key):
-        if key in ("1", "2", "3", "4", "5", "6"):
+        if key in ("1", "2", "3", "4", "5", "6", "7", "8"):
             index = int(key) - 1
             self.get_logger().info(
                 f"Running thruster {key} "

@@ -10,10 +10,12 @@ def generate_launch_description():
 
     ld = LaunchDescription()
 
-    model_arg = DeclareLaunchArgument(
-        "model",
-        default_value="steelhead_auv",
-        description="URDF model name (without .urdf) within steelhead_controls/models",
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube)"
+        ),
     )
 
     use_sim_time_arg = DeclareLaunchArgument(
@@ -25,8 +27,9 @@ def generate_launch_description():
     urdf_path = PathJoinSubstitution(
         [
             FindPackageShare("steelhead_controls"),
-            "models",
-            [LaunchConfiguration("model"), ".urdf"],
+            "robots",
+            LaunchConfiguration("robot"),
+            "model.urdf",
         ]
     )
 
@@ -46,7 +49,7 @@ def generate_launch_description():
         ],
     )
 
-    ld.add_action(model_arg)
+    ld.add_action(robot_arg)
     ld.add_action(use_sim_time_arg)
     ld.add_action(state_publisher)
 

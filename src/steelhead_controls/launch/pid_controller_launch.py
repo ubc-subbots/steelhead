@@ -1,6 +1,3 @@
-import os
-
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -15,15 +12,21 @@ def generate_launch_description():
 
     use_sim_time_arg = DeclareLaunchArgument("use_sim_time", default_value="false")
 
-    config_arg = DeclareLaunchArgument(
-        "pid_config_file", default_value="steelhead_pid_config.yaml"
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube)"
+        ),
     )
+
 
     config = PathJoinSubstitution(
         [
             FindPackageShare("steelhead_controls"),
-            "config",
-            LaunchConfiguration("pid_config_file"),
+            "robots",
+            LaunchConfiguration("robot"),
+            "pid_config.yaml",
         ]
     )
 
@@ -43,7 +46,7 @@ def generate_launch_description():
         ],
     )
 
-    ld.add_action(config_arg)
+    ld.add_action(robot_arg)
     ld.add_action(use_sim_time_arg)
     ld.add_action(steelhead_pid_controller)
 
