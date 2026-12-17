@@ -15,9 +15,9 @@ These are sketeches to be uploaded on the board holding the sensors for communic
 
 To launch the `thrust_allocator` node, use the following command
 
-    ros2 launch steelhead_controls thrust_allocator_launch.py
+    ros2 launch steelhead_controls thrust_allocator_launch.py robot:=<ROBOT>
 
-You can change the configuration file for the `thrust_allocator` in the launch file, just be sure that the configuration file you want to use exists in `steelhead_controls/config`.
+Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots`, which supplies `thruster_config.yaml`. 
 
 ### Waypoint Marker
 
@@ -35,9 +35,9 @@ To run the Trajectory Generator node, run
 
 To launch the `robot_state_publisher` node with a robot model:
 
-    ros2 launch steelhead_controls state_publisher_launch.py model:=<MODEL>
+    ros2 launch steelhead_controls state_publisher_launch.py robot:=<ROBOT>
 
-Where `<MODEL>` is the URDF file name (without `.urdf`) within `steelhead_controls/models` (defaults to `steelhead_auv`).
+Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` containing `model.urdf`.
 
 ## Nodes
 

@@ -14,12 +14,22 @@ def generate_launch_description():
 
     world_arg = DeclareLaunchArgument(
         "world",
+        default_value="prequalification.world",
         description="Gazebo world file name in steelhead_gazebo/worlds or absolute path",
     )
 
     mission_arg = DeclareLaunchArgument(
         "mission",
+        default_value="prequalification.xml",
         description="Behavior tree XML file in steelhead_mission/missions or absolute path",
+    )
+
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="piranha",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. piranha, steelhead)"
+        ),
     )
 
     use_waypoints_arg = DeclareLaunchArgument(
@@ -38,7 +48,10 @@ def generate_launch_description():
                 "gazebo_launch.py",
             )
         ),
-        launch_arguments={"world": LaunchConfiguration("world")}.items(),
+        launch_arguments={
+            "world": LaunchConfiguration("world"),
+            "robot": LaunchConfiguration("robot"),
+        }.items(),
     )
 
     thrust_allocator = IncludeLaunchDescription(
@@ -48,7 +61,10 @@ def generate_launch_description():
                 "launch",
                 "thrust_allocator_launch.py",
             )
-        )
+        ),
+        launch_arguments={
+            "robot": LaunchConfiguration("robot")
+        }.items(),
     )
 
     hover_script = Node(
@@ -67,7 +83,10 @@ def generate_launch_description():
                 "pid_controller_launch.py",
             )
         ),
-        launch_arguments={"use_sim_time": "true"}.items(),
+        launch_arguments={
+            "robot": LaunchConfiguration("robot"),
+            "use_sim_time": "true",
+        }.items(),
     )
 
     state_estimator = IncludeLaunchDescription(
@@ -151,11 +170,15 @@ def generate_launch_description():
                 "state_publisher_launch.py",
             )
         ),
-        launch_arguments={"use_sim_time": "true"}.items(),
+        launch_arguments={
+            "robot": LaunchConfiguration("robot"),
+            "use_sim_time": "true",
+        }.items(),
     )
 
     ld.add_action(world_arg)
     ld.add_action(mission_arg)
+    ld.add_action(robot_arg)
     ld.add_action(use_waypoints_arg)
     ld.add_action(gazebo)
     ld.add_action(state_publisher)

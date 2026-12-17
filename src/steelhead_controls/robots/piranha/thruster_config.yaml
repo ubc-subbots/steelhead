@@ -1,8 +1,21 @@
 /steelhead/controls/thrust_allocator:
   ros__parameters:
-    # Piranha AUV 8-thruster configuration (ROS FLU: +X forward, +Y left, +Z up)
-    # t1..t4: 45-deg vectored horizontal corners (FR, FL, BL, BR)
-    # t5..t8: vertical thrusters (FR, FL, BL, BR)
+      # Thrusters will follow the following naming convention: 
+
+#                   /\ _____________________ /\
+#                  / /|  ╭───╮       ╭───╮  |\ \
+#  Thruster 3     / / |  │ 7 │       │ 6 │  | \ \   Thruster 2 (angled)
+#  (angled)       \/  |  ╰───╯       ╰───╯  |  \/   
+#                     |          +y         |
+#                     |          |          |_
+#                     |          |___+x     |_) AUV front
+#                     |          +z         |
+#                     |    (pointing up)    |
+#  Thruster 4     /\  |  ╭───╮       ╭───╮  |  /\   Thruster 1
+#  (angled)       \ \ |  │ 8 │       │ 5 │  | / /   (angled)
+#                  \ \|  ╰───╯       ╰───╯  |/ /
+#                   \/|_____________________|\/
+
     num_thrusters: 8
     bits_per_thruster: 5
     max_fwd: 3.71 # kgf

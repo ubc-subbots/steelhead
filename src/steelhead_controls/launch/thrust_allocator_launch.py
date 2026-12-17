@@ -9,15 +9,20 @@ def generate_launch_description():
 
     ld = LaunchDescription()
 
-    config_arg = DeclareLaunchArgument(
-        "thruster_config_file", default_value="steelhead_thruster_config.yaml"
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube)"
+        ),
     )
 
     config = PathJoinSubstitution(
         [
             FindPackageShare("steelhead_controls"),
-            "config",
-            LaunchConfiguration("thruster_config_file"),
+            "robots",
+            LaunchConfiguration("robot"),
+            "thruster_config.yaml",
         ]
     )
 
@@ -31,7 +36,7 @@ def generate_launch_description():
         remappings=[("/steelhead/controls/signals", "/motor_control")],
     )
 
-    ld.add_action(config_arg)
+    ld.add_action(robot_arg)
     ld.add_action(thrust_allocator)
 
     return ld

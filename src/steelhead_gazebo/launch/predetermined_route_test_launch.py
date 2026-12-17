@@ -37,7 +37,7 @@ def generate_launch_description():
     )
 
     pkg_share = get_package_share_directory("steelhead_controls")
-    urdf_file = os.path.join(pkg_share, "models", "steelhead_auv.urdf")
+    urdf_file = os.path.join(pkg_share, "robots", "steelhead", "model.urdf")
     with open(urdf_file, "r") as infp:
         robot_desc = infp.read()
     rsp_params = {"robot_description": robot_desc}

@@ -126,8 +126,7 @@ install(TARGETS
 
 install(DIRECTORY
   launch
-  config
-  models
+  robots
   DESTINATION share/${PROJECT_NAME}/
 )
 

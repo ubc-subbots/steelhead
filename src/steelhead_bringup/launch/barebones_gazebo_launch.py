@@ -2,12 +2,21 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 
 
 def generate_launch_description():
     ld = LaunchDescription()
+
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="piranha",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. piranha, steelhead)"
+        ),
+    )
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -19,7 +28,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "world": "prequalification.world",
-            "model": "piranha_auv",
+            "robot": LaunchConfiguration("robot"),
         }.items(),
     )
 
@@ -32,7 +41,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "thruster_config_file": "piranha_thruster_config.yaml"
+            "robot": LaunchConfiguration("robot")
         }.items(),
     )
 
@@ -66,6 +75,7 @@ def generate_launch_description():
         )
     )
 
+    ld.add_action(robot_arg)
     ld.add_action(gazebo)
     ld.add_action(thrust_allocator)
     ld.add_action(keyboard_teleop)

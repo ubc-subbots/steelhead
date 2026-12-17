@@ -26,10 +26,12 @@ def generate_launch_description():
         "world", default_value="cube.world", description="Gazebo world file"
     )
 
-    model_arg = DeclareLaunchArgument(
-        "model",
-        default_value="steelhead_auv",
-        description="URDF model name (without .urdf) within steelhead_controls/models to spawn at the origin",
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube) to spawn at the origin"
+        ),
     )
 
     headless_arg = DeclareLaunchArgument(
@@ -136,8 +138,9 @@ def generate_launch_description():
     urdf_path = PathJoinSubstitution(
         [
             FindPackageShare("steelhead_controls"),
-            "models",
-            [LaunchConfiguration("model"), ".urdf"],
+            "robots",
+            LaunchConfiguration("robot"),
+            "model.urdf",
         ]
     )
 
@@ -158,7 +161,7 @@ def generate_launch_description():
     )
 
     ld.add_action(world_arg)
-    ld.add_action(model_arg)
+    ld.add_action(robot_arg)
     ld.add_action(headless_arg)
     ld.add_action(render_engine_arg)
     ld.add_action(add_resource_path)
