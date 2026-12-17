@@ -6,13 +6,7 @@ from launch.actions import ExecuteProcess
 
 
 def generate_launch_description():
-    """Record every topic to a compressed rosbag.
-
-    Included by the pool test launch files so every run is bagged. Each run
-    writes to its own timestamped directory under ~/pool_test_bags so
-    successive runs never collide, with zstd file compression to save space
-    (camera topics are large).
-    """
+    """Record every topic to a compressed rosbag."""
     ld = LaunchDescription()
 
     bag_dir = os.path.expanduser(

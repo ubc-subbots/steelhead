@@ -13,15 +13,11 @@ This package is for creating launch files and utilities needed for launching the
 
 - `pool_test_x_launch.py` : Series of launch files for launching during pool time.
 
-    - `all`: A whole bunch of nodes that would be the robot utilizing every sensor it has.
+    - `mission`: Runs the BehaviorTree.CPP `mission_runner` in the real pool with onboard hardware drivers, YOLO detection, UKF `state_estimator`, `waypoint_marker`, controls, and rosbag recording. Supports `mission:=<mission_file>`, `robot:=<robot>`, `mission_delay:=<sec>`, and `record_bag:=<true|false>`.
     - `sensors`: Launches all of the nodes that publish information from the onboard sensors (currently the imu, cameras, and depth sensor.)
     - `hardcode`: Launches nodes that make the robot spin certain thrusters for a certain amount of time.
 
         - The hardcoded instructions are defined in `steelhead_controls/steelhead_controls/predetermined_thrust.py`.
-
-    - `hardcode_pipeline`: Launches nodes that are necessary for the hard coded hover route (serial, imu, depth sensor, PID, thrust allocator, hover script, and the behaviour tree).
-
-        - The hardcoded mission tree is defined in `src/steelhead_mission/missions/competition_hardcode.xml`.
 
     - `ssh_teleop`: Launches the nodes that allow for teleoperation (keyboard control) of Steelhead.
 

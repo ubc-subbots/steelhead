@@ -43,7 +43,7 @@ To launch the camera publishers, run:
 - `ms5837_depth_publisher` : A node that publishes depth data from the MS5837 sensor.
 
   ### Published Topics
-  - `drivers/depth_sensor` (`steelhead_interfaces/msg/DepthSensor`) : Contains depth, pressure and temperature.
+  - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`) : Contains depth, pressure and temperature.
 
 - `serial_subscriber` : A component node that writes thruster commands to the Teensy over serial.
 
