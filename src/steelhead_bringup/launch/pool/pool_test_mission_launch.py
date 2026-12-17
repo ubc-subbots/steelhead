@@ -24,8 +24,7 @@ def generate_launch_description():
         "robot",
         default_value="piranha",
         description=(
-            "Robot directory name under steelhead_controls/robots "
-            "(e.g. piranha, steelhead, cube)"
+            "Robot directory name under steelhead_controls/robots (e.g. piranha, steelhead, cube)"
         ),
     )
 

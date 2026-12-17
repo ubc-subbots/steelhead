@@ -71,7 +71,7 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
 
 - `thruster_mapper_test` : Interactive keyboard test tool that fires one thruster at a time (keys `1`–`8`, `r` to toggle direction, `+/-` to adjust power, `space` to stop) to map physical thrusters to indices `0`–`7`.
     ### Published Topics
-    - `/motor_control` (`std_msgs/msg/UInt64`) : Packed 64-bit signal with bit 63 valid marker (`0x8000000000000000`) and eight 5-bit thruster power levels (bits `0`–`39`).
+    - `/motor_control` (`std_msgs/msg/UInt64`) : Packed 64-bit signal with bit 63 valid marker and eight 5-bit thruster power levels.
 
 
 ## Contributors

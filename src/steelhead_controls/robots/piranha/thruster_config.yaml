@@ -2,19 +2,21 @@
   ros__parameters:
       # Thrusters will follow the following naming convention: 
 
-#                   /\ _____________________ /\
-#                  / /|  ╭───╮       ╭───╮  |\ \
-#  Thruster 3     / / |  │ 7 │       │ 6 │  | \ \   Thruster 2 (angled)
-#  (angled)       \/  |  ╰───╯       ╰───╯  |  \/   
-#                     |          +y         |
-#                     |          |          |_
-#                     |          |___+x     |_) AUV front
-#                     |          +z         |
-#                     |    (pointing up)    |
-#  Thruster 4     /\  |  ╭───╮       ╭───╮  |  /\   Thruster 1
-#  (angled)       \ \ |  │ 8 │       │ 5 │  | / /   (angled)
-#                  \ \|  ╰───╯       ╰───╯  |/ /
-#                   \/|_____________________|\/
+#                    /\                     /\
+#                   / /_____________________\ \
+#  Thruster 3      / /   ╭───╮       ╭───╮   \ \      Thruster 2
+#  (angled)        \/|   │ 7 │       │ 6 │   |\/      (angled)
+#                    |   ╰───╯       ╰───╯   |
+#                    |           +y          |
+#                    |           |           |
+#                    |           |___+x      | AUV front
+#                    |           +z          |
+#                    |     (pointing up)     |
+#                    |   ╭───╮       ╭───╮   |
+#  Thruster 4      /\|   │ 8 │       │ 5 │   |/\      Thruster 1
+#  (angled)        \ \   ╰───╯       ╰───╯   / /      (angled)
+#                   \ \_____________________/ /
+#                    \/                     \/
 
     num_thrusters: 8
     bits_per_thruster: 5
