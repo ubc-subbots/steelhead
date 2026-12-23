@@ -34,7 +34,7 @@ def generate_launch_description():
 
     use_waypoints_arg = DeclareLaunchArgument(
         "use_waypoints",
-        default_value="false",
+        default_value="true",
         description=(
             "Use UKF state_estimator and waypoint_marker instead of hover_at_depth"
         ),
