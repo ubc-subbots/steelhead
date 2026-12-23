@@ -26,10 +26,12 @@ def generate_launch_description():
         "world", default_value="cube.world", description="Gazebo world file"
     )
 
-    model_arg = DeclareLaunchArgument(
-        "model",
-        default_value="steelhead_auv",
-        description="Model folder name within steelhead_gazebo/models to spawn at the origin",
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube) to spawn at the origin"
+        ),
     )
 
     headless_arg = DeclareLaunchArgument(
@@ -64,6 +66,7 @@ def generate_launch_description():
         name=grp,
         value=[
             EnvironmentVariable(grp, default_value=""),
+            os.pathsep + os.path.dirname(steelhead_gazebo_dir),
             os.pathsep + os.path.join(steelhead_gazebo_dir, "gazebo"),
             os.pathsep + os.path.join(steelhead_gazebo_dir, "gazebo", "models"),
         ],
@@ -132,13 +135,12 @@ def generate_launch_description():
         # ros_arguments=["--log-level", "WARN"],
     )
 
-    model_sdf_path = PathJoinSubstitution(
+    urdf_path = PathJoinSubstitution(
         [
-            FindPackageShare("steelhead_gazebo"),
-            "gazebo",
-            "models",
-            LaunchConfiguration("model"),
-            "model.sdf",
+            FindPackageShare("steelhead_controls"),
+            "robots",
+            LaunchConfiguration("robot"),
+            "model.urdf",
         ]
     )
 
@@ -147,7 +149,7 @@ def generate_launch_description():
         executable="create",
         arguments=[
             "-file",
-            model_sdf_path,
+            urdf_path,
             "-x",
             "0.0",
             "-y",
@@ -159,7 +161,7 @@ def generate_launch_description():
     )
 
     ld.add_action(world_arg)
-    ld.add_action(model_arg)
+    ld.add_action(robot_arg)
     ld.add_action(headless_arg)
     ld.add_action(render_engine_arg)
     ld.add_action(add_resource_path)

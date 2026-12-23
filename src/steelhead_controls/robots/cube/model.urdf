@@ -1,0 +1,273 @@
+<?xml version="1.0" ?>
+<robot name="cube_auv" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <link name="base_link">
+    <inertial>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <mass value="1"/>
+        <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+    </inertial>
+    <visual name='base_link_visual'>
+        <geometry>
+          <box size="1 1 1"/>
+        </geometry>
+        <material name="yellow">
+          <color rgba="1 1 0 1"/>
+        </material>
+    </visual>
+    <collision name='base_link_collision'>
+        <geometry>
+            <box size="1 1 1"/>
+        </geometry>
+    </collision>
+  </link>
+  <link name="thruster1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster1_joint" type="fixed">
+    <origin xyz="-0.5 -0.5 0" rpy="0 1.5707 2.35619"/>
+    <parent link="base_link"/>
+    <child link="thruster1"/>
+  </joint>
+  <link name="thruster2">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster2_joint" type="fixed">
+    <origin xyz="-0.5 0.5 0" rpy="0 -1.5707 0.785398"/>
+    <parent link="base_link"/>
+    <child link="thruster2"/>
+  </joint>
+  <link name="thruster3">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster3_joint" type="fixed">
+    <origin xyz="0.5 0.5 0" rpy="0 1.5707 -0.785398"/>
+    <parent link="base_link"/>
+    <child link="thruster3"/>
+  </joint>
+  <link name="thruster4">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster4_joint" type="fixed">
+    <origin xyz="0.5 -0.5 0" rpy="0 -1.5707 -2.35619"/>
+    <parent link="base_link"/>
+    <child link="thruster4"/>
+  </joint>
+  <link name="thruster5">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster5_joint" type="fixed">
+    <origin xyz="0 -0.5 0" rpy="3.1415 3.1415 0"/>
+    <parent link="base_link"/>
+    <child link="thruster5"/>
+  </joint>
+  <link name="thruster6">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="1e-5" ixy="0.0" ixz="0.0" iyy="1e-5" iyz="0.0" izz="1e-5"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.3 0.3 0.3"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="thruster6_joint" type="fixed">
+    <origin xyz="0 0.5 0" rpy="3.1415 3.1415 3.1415"/>
+    <parent link="base_link"/>
+    <child link="thruster6"/>
+  </joint>
+  <gazebo reference="thruster1_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster2_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster3_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster4_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster5_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster6_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster1">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo reference="thruster2">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo reference="thruster3">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo reference="thruster4">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo reference="thruster5">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo reference="thruster6">
+    <turnGravityOff>1</turnGravityOff>
+  </gazebo>
+  <gazebo>
+    <plugin name="steelhead_gazebo::ThrusterDriver" filename="libthruster_driver_plugin.so">
+      <thruster_count>6</thruster_count>
+      <ros>
+        <namespace>/steelhead/controls</namespace>
+        <remapping>output_forces</remapping>
+      </ros>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/model/base_link/odometry</odom_topic>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+  <gazebo reference="base_link">
+    <material>Gazebo/Yellow</material>
+    <turnGravityOff>1</turnGravityOff>
+    <!-- <sensor type="camera" name="front_camera">
+      <pose>0.5 0 0 0 0 0</pose>
+      <update_rate>60</update_rate>
+      <visualize>true</visualize>
+      <camera name="front">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <plugin name="front_camera" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/steelhead/drivers</namespace>
+        </ros>
+      </plugin>
+    </sensor>
+    <sensor type="camera" name="bottom_camera">
+      <pose>0 0 -0.5 0 1.57 0</pose>
+      <update_rate>60</update_rate>
+      <visualize>true</visualize>
+      <camera name="bottom">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <plugin name="bottom_camera" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/steelhead/drivers</namespace>
+        </ros>
+      </plugin>
+    </sensor>
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>true</visualize>
+      <topic>imu</topic>
+      <plugin filename="libgazebo_ros_imu_sensor.so" name="imu">
+        <topicName>imu</topicName>
+        <bodyName>imu_link</bodyName>
+        <updateRateHZ>100.0</updateRateHZ>
+        <gaussianNoise>0</gaussianNoise>
+        <xyzOffset>0 0 0</xyzOffset>
+        <rpyOffset>0 0 0</rpyOffset>
+        <frameName>imu_link</frameName>
+        <initialOrientationAsReference>false</initialOrientationAsReference>
+        <ros>
+          <namespace>/steelhead/drivers</namespace>
+        </ros>
+      </plugin>
+      <pose>0 0 0 0 0 0</pose>
+    </sensor> -->
+  </gazebo> 
+</robot>
