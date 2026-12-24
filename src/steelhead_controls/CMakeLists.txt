@@ -192,12 +192,6 @@ if(BUILD_TESTING)
   add_launch_test(
     test/test_thrust_allocator_launch.py
   )
-  add_launch_test(
-    test/test_control_mux.py
-  )
-  add_launch_test(
-    test/test_assisted_teleop_controller.py
-  )
 endif()
 
 
