@@ -363,6 +363,15 @@
     <child link="depth_sensor_link" />
   </joint>
 
+  <!-- Water Linked DVL frame is FRD (x forward, y right, z down) -->
+  <link name="dvl_link" />
+
+  <joint name="dvl_joint" type="fixed">
+    <origin xyz="0 0 -0.10" rpy="3.14159265 0 0" />
+    <parent link="base_link" />
+    <child link="dvl_link" />
+  </joint>
+
   <gazebo reference="thruster-1_joint">
     <preserveFixedJoint>true</preserveFixedJoint>
   </gazebo>

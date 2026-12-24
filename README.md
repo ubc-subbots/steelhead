@@ -17,9 +17,13 @@ This repository contains the ROS2 system for the UBC SubBots Steelhead AUV. It i
 ## Setup
 This guide assumes you have already followed the guide for installing Ubuntu, ROS2, and Gazebo found in the [wiki](https://github.com/ubc-subbots/steelhead/wiki/Software-Start-Here).
 
-To get started, first clone this repo to your computer running Ubuntu 26.04 into whatever directory you choose by running
+To get started, first clone this repo including git submodules to your computer running Ubuntu 26.04 into whatever directory you choose by running
 
-    git clone https://github.com/ubc-subbots/steelhead.git
+    git clone --recurse-submodules https://github.com/ubc-subbots/steelhead.git
+
+If you already cloned the repo without submodules, initialize and fetch them with
+
+    git submodule update --init --recursive
 
 ### Workspace Sourcing
 Next, we need to add the setup script to our `.bashrc` so that it is sourced on every new terminal. Open up `~/.bashrc` in a text editor or in nano as such

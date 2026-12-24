@@ -6,6 +6,8 @@ find_package(ament_cmake_python REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(marine_acoustic_msgs REQUIRED)
 
 include_directories(include)
 
@@ -23,10 +25,26 @@ target_link_libraries(steelhead_sensors PUBLIC
 
 rclcpp_components_register_node(steelhead_sensors PLUGIN "steelhead_sensors::SerialSubscriber" EXECUTABLE serial_subscriber_node)
 
+add_executable(dvl_twist_publisher src/dvl_twist_publisher.cpp)
+target_include_directories(dvl_twist_publisher PRIVATE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+target_compile_options(dvl_twist_publisher PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(dvl_twist_publisher
+  rclcpp::rclcpp
+  ${geometry_msgs_TARGETS}
+  ${marine_acoustic_msgs_TARGETS}
+)
+
 install(TARGETS steelhead_sensors
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
+)
+
+install(TARGETS dvl_twist_publisher
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/ DESTINATION include)

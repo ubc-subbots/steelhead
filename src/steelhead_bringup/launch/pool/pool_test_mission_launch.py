@@ -42,6 +42,12 @@ def generate_launch_description():
         description="Record all topics to a rosbag under ~/pool_test_bags",
     )
 
+    use_dvl_arg = DeclareLaunchArgument(
+        "use_dvl",
+        default_value="true",
+        description="Launch the Water Linked DVL driver and twist adapter",
+    )
+
     bag_record = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -102,6 +108,17 @@ def generate_launch_description():
         )
     )
 
+    dvl = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_sensors"),
+                "launch",
+                "dvl_publisher_launch.py",
+            )
+        ),
+        condition=IfCondition(LaunchConfiguration("use_dvl")),
+    )
+
     cameras = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -155,7 +172,10 @@ def generate_launch_description():
                 "state_estimator_launch.py",
             )
         ),
-        launch_arguments={"use_sim_time": "false"}.items(),
+        launch_arguments={
+            "use_sim_time": "false",
+            "config_file": "pool_state_estimator_config.yaml",
+        }.items(),
     )
 
     waypoint_marker = IncludeLaunchDescription(
@@ -202,11 +222,13 @@ def generate_launch_description():
     ld.add_action(robot_arg)
     ld.add_action(mission_delay_arg)
     ld.add_action(record_bag_arg)
+    ld.add_action(use_dvl_arg)
     ld.add_action(bag_record)
     ld.add_action(state_publisher)
     ld.add_action(serial)
     ld.add_action(imu)
     ld.add_action(pressure_sensor)
+    ld.add_action(dvl)
     ld.add_action(cameras)
     ld.add_action(actuators_server)
     ld.add_action(thrust_allocator)

@@ -13,8 +13,8 @@ This package is for creating launch files and utilities needed for launching the
 
 - `pool_test_x_launch.py` : Series of launch files for launching during pool time.
 
-    - `mission`: Runs the BehaviorTree.CPP `mission_runner` in the real pool with onboard hardware drivers, YOLO detection, UKF `state_estimator`, `waypoint_marker`, controls, and rosbag recording. Supports `mission:=<mission_file>`, `robot:=<robot>`, `mission_delay:=<sec>`, and `record_bag:=<true|false>`.
-    - `sensors`: Launches all of the nodes that publish information from the onboard sensors (currently the imu, cameras, and depth sensor.)
+    - `mission`: Runs the BehaviorTree.CPP `mission_runner` in the real pool with onboard hardware drivers, YOLO detection, UKF `state_estimator`, `waypoint_marker`, controls, and rosbag recording. Supports `mission:=<mission_file>`, `robot:=<robot>`, `mission_delay:=<sec>`, `record_bag:=<true|false>`, and `use_dvl:=<true|false>`.
+    - `sensors`: Launches all of the nodes that publish information from the onboard sensors (currently the imu, cameras, depth sensor, and Water Linked DVL).
     - `hardcode`: Launches nodes that make the robot spin certain thrusters for a certain amount of time.
 
         - The hardcoded instructions are defined in `steelhead_controls/steelhead_controls/predetermined_thrust.py`.
