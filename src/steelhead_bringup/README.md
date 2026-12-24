@@ -14,6 +14,7 @@ This package is for creating launch files and utilities needed for launching the
 - `pool_test_x_launch.py` : Series of launch files for launching during pool time.
 
     - `mission`: Runs the BehaviorTree.CPP `mission_runner` in the real pool with onboard hardware drivers, YOLO detection, UKF `state_estimator`, `waypoint_marker`, controls, and rosbag recording. Supports `mission:=<mission_file>`, `robot:=<robot>`, `mission_delay:=<sec>`, `record_bag:=<true|false>`, and `use_dvl:=<true|false>`.
+    - `assisted_teleop`: Runs DVL/IMU/depth assisted gamepad teleop in the pool with `control_mux`, `assisted_teleop_controller`, `controller_teleop` (plus `joy` `game_controller_node`), pool UKF, onboard sensors, and rosbag recording. Supports `robot:=<robot>`, `use_dvl:=<true|false>`, `record_bag:=<true|false>`, `use_controller:=<true|false>`, `device_id:=<id>`, and `joy_topic:=<topic>`.
     - `sensors`: Launches all of the nodes that publish information from the onboard sensors (currently the imu, cameras, depth sensor, and Water Linked DVL).
     - `hardcode`: Launches nodes that make the robot spin certain thrusters for a certain amount of time.
 
@@ -28,6 +29,7 @@ This package is for creating launch files and utilities needed for launching the
     - `mission`: Runs the BehaviorTree.CPP `mission_runner` inside a Gazebo competition world with YOLO detection, controls, and actuators simulation. Supports `world:=<world_file>` (e.g. `competition_task_gate.world`), `mission:=<mission_file>` (e.g. `gate_only.xml`), and `robot:=<robot>` (e.g. `piranha`, `steelhead`, uses the `robot` folder in `steelhead_controls`). Pass `use_waypoints:=false` to run `hover_at_depth`.
     - `vision`: Launches the basics required for computer vision within the robot, alongside a visualization of what the robot "sees".
     - `hover`: Launches the basics required for the robot to hover in place within the pool, with support for teleoperation.
+    - `assisted_teleop`: Launches Gazebo with the UKF, `control_mux`, `assisted_teleop_controller` (with `use_ukf_velocity_fallback:=true`), and `controller_teleop` (plus `joy` `game_controller_node`) for testing assisted navigation modes in simulation. Supports `world:=<world_file>`, `robot:=<robot>`, `use_controller:=<true|false>`, `device_id:=<id>`, and `joy_topic:=<topic>`.
     - `hardcode_pipeline`: Runs the same hard coded competition mission (`competition_hardcode.xml`) as the pool test version, but WITHIN GAZEBO.
     - `slam`: Launches the competition Gazebo world, hover controls, keyboard teleop, and the RTAB-Map RGB-D SLAM launch from `steelhead_localization`. Also launches rviz with configurations made to visualize mapping and localization. RTAB-Map-specific parameters and camera transforms are kept in `steelhead_localization/launch/rtab_map_launch.py`.
 

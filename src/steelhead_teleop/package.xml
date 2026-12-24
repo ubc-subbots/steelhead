@@ -7,8 +7,10 @@
   <maintainer email="logan.fillo@gmail.com">logan</maintainer>
   <license>TODO: License declaration</license>
 
+  <exec_depend>joy</exec_depend>
   <exec_depend>python3-pynput</exec_depend>
   <exec_depend>python3-sshkeyboard-pip</exec_depend>
+  <depend>sensor_msgs</depend>
   <depend>steelhead_interfaces</depend>
 
   <test_depend>ament_copyright</test_depend>

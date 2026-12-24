@@ -1,130 +1,378 @@
-import os
-import struct
-import threading
+import time
 
 import rclpy
-from geometry_msgs.msg import Wrench
+from geometry_msgs.msg import Twist, Wrench
+from rclpy.exceptions import InvalidHandle
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import Joy
+
+from steelhead_interfaces.msg import AssistState, ControlMode
+from steelhead_interfaces.srv import SetAssistMode
+from steelhead_teleop.controller_bindings import (
+    DEFAULT_AXIS_MAP,
+    DEFAULT_BUTTON_MAP,
+    JoyInputMapper,
+)
 
 
 class ControllerTeleop(Node):
     """
-    Joystick teleop controller using raw /dev/input/js0 interface
+    Gamepad teleop node consuming standardized sensor_msgs/msg/Joy messages.
+
+    Supports both ASSISTED mode (velocity commands and lock toggles via
+    assisted_teleop_controller) and raw MANUAL wrench mode (routed through
+    control_mux).
     """
 
     def __init__(self):
+        """Initializes parameters, ROS interfaces, Joy mapper, and output timer."""
         super().__init__("controller_teleop")
 
-        self.force_mags = [15.0, 15.0, 15.0]  # [x,y,z]
-        self.torque_mags = [15.0, 15.0, 15.0]  # [x,y,z]
-
-        self.force_pub = self.create_publisher(
-            Wrench, "/steelhead/controls/input_forces", 10
+        joy_topic = str(self.declare_parameter("joy_topic", "/joy").value)
+        publish_rate_hz = float(self.declare_parameter("publish_rate_hz", 50.0).value)
+        self.joy_timeout_sec = float(
+            self.declare_parameter("joy_timeout_sec", 0.5).value
+        )
+        deadzone = float(self.declare_parameter("deadzone", 0.12).value)
+        trigger_mode = str(
+            self.declare_parameter("trigger_mode", "zero_to_one").value
+        )
+        initial_mode_str = str(
+            self.declare_parameter("initial_mode", "assisted").value
+        )
+        manual_wrench_topic = self.declare_parameter(
+            "manual_wrench_topic", "/steelhead/controls/manual/input_forces"
+        ).value
+        self.depth_nudge_step = float(
+            self.declare_parameter("depth_nudge_step", 0.1).value
         )
 
-        # self._open_joystick()
-        # self.running = True
-        # self.running = False
-        # self.js_fd = None
+        self.force_mags = list(
+            self.declare_parameter("force_mags", [15.0, 15.0, 15.0]).value
+        )
+        self.torque_mags = list(
+            self.declare_parameter("torque_mags", [15.0, 15.0, 15.0]).value
+        )
+        self.max_vel_x = float(self.declare_parameter("max_vel_x", 1.0).value)
+        self.max_vel_y = float(self.declare_parameter("max_vel_y", 0.8).value)
+        self.max_vel_z = float(self.declare_parameter("max_vel_z", 0.5).value)
+        self.max_yaw_rate = float(self.declare_parameter("max_yaw_rate", 1.0).value)
 
-        # self.thread = threading.Thread(target=self._joystick_loop, daemon=True)
-        # self.thread.start()
+        axis_map = {
+            name: int(self.declare_parameter(f"axis_{name}", idx).value)
+            for name, idx in DEFAULT_AXIS_MAP.items()
+        }
+        button_map = {
+            int(self.declare_parameter(f"button_{action}", idx).value): action
+            for idx, action in DEFAULT_BUTTON_MAP.items()
+        }
 
-        # self.get_logger().info('Controller teleop successfully started!')
+        self.mapper = JoyInputMapper(
+            deadzone=deadzone,
+            axis_map=axis_map,
+            button_map=button_map,
+            trigger_mode=trigger_mode,
+        )
 
-        self.running = False
-        self.js_fd = None
+        self.current_mode = self._parse_mode(initial_mode_str)
+        self.assist_state = AssistState()
+        self.assist_state.vertical_mode = AssistState.VERTICAL_DEPTH_LOCK
+        self.assist_state.heading_lock = True
+        self.assist_state.position_hold = True
+        self.assist_state.velocity_assist = True
 
-        if not self._open_joystick():
-            self.destroy_node()
-            return
+        self.has_joy = False
+        self.joy_timed_out = False
+        self.last_joy_time = 0.0
 
-        self.running = True
-        self.thread = threading.Thread(target=self._joystick_loop, daemon=True)
-        self.thread.start()
+        self.cmd_vel_pub = self.create_publisher(Twist, "/steelhead/teleop/cmd_vel", 10)
+        self.force_pub = self.create_publisher(Wrench, manual_wrench_topic, 10)
+        self.mode_pub = self.create_publisher(
+            ControlMode, "/steelhead/controls/mode", 10
+        )
 
-        self.get_logger().info("Controller teleop successfully start!")
+        self.joy_sub = self.create_subscription(
+            Joy, joy_topic, self._joy_callback, 10
+        )
 
-    def _open_joystick(self) -> bool:
+        mode_qos = QoSProfile(
+            depth=1,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self.active_mode_sub = self.create_subscription(
+            ControlMode,
+            "/steelhead/controls/active_mode",
+            self._active_mode_callback,
+            mode_qos,
+        )
+        self.assist_state_sub = self.create_subscription(
+            AssistState,
+            "/steelhead/controls/assisted/state",
+            self._assist_state_callback,
+            10,
+        )
+
+        self.assist_cli = self.create_client(
+            SetAssistMode, "/steelhead/controls/assisted/set_mode"
+        )
+
+        self._publish_mode(self.current_mode)
+
+        rate = publish_rate_hz if publish_rate_hz > 0.0 else 50.0
+        self.loop_timer = self.create_timer(1.0 / rate, self._timer_callback)
+
+        self.get_logger().info(
+            f"Controller teleop started (joy_topic={joy_topic}, "
+            f"mode={self._mode_name(self.current_mode)}, rate={rate:.1f}Hz, "
+            f"trigger_mode={trigger_mode})."
+        )
+
+    def handle_action(self, action):
         """
-        Opens the raw joystick device file.
+        Executes a discrete controller button or D-pad action.
+
+        :param action: Action name string from JoyInputMapper.
         """
-        self.js_path = "/dev/input/js0"
-        try:
-            self.js_fd = os.open(self.js_path, os.O_RDONLY | os.O_NONBLOCK)
-            self.get_logger().info(f"Opened joystick: {self.js_path}")
-        except FileNotFoundError:
-            self.get_logger().info("Joystick device not found at /dev/input/js0!")
-            # self.js_fd = None
-            return False
-        except PermissionError:
-            self.get_logger().info(
-                "Permission denied opening /dev/input/js0. Try 'sudo chmod a+rw /dev/input/js0'"
+        if action == "toggle_control_mode":
+            next_mode = (
+                ControlMode.MANUAL
+                if self.current_mode == ControlMode.ASSISTED
+                else ControlMode.ASSISTED
             )
-            # self.js_fd = None
-            return False
-
-        # Each joystick event is 8 bytes
-        self.EVENT_SIZE = struct.calcsize("IhBB")
-
-        # Track current axis states
-        self.axis_states = {}
-        self.axis_map = {}
-
-        return True
-
-    def _joystick_loop(self):
-        """
-        Reads raw joystick events and publishes Wrench messages.
-        """
-        if not self.js_fd:
-            self.get_logger().error("No joystick available.")
+            self._publish_mode(next_mode)
             return
 
-        while rclpy.ok() and self.running:
-            try:
-                evbuf = os.read(self.js_fd, self.EVENT_SIZE)
-            except BlockingIOError:
-                evbuf = None
+        if action == "estop":
+            self._publish_mode(ControlMode.ESTOP)
+            self._publish_zero_outputs()
+            return
 
-            if evbuf:
-                time, value, type_, number = struct.unpack("IhBB", evbuf)
+        if action == "assisted_hover_takeover":
+            self._publish_mode(ControlMode.ASSISTED)
+            req = SetAssistMode.Request()
+            req.vertical_mode = SetAssistMode.Request.VERTICAL_DEPTH_LOCK
+            req.set_heading_lock = True
+            req.heading_lock = True
+            req.set_position_hold = True
+            req.position_hold = True
+            req.set_velocity_assist = True
+            req.velocity_assist = True
+            req.latch_current_depth = True
+            req.latch_current_heading = True
+            req.latch_current_position = True
+            self._call_assist_service(req, action)
+            return
 
-                # Axis event
-                if type_ & 0x02:
-                    # Normalize to [-1, 1]
-                    self.axis_states[number] = value / 32767.0
+        if action == "toggle_depth_lock":
+            req = SetAssistMode.Request()
+            if self.assist_state.vertical_mode == AssistState.VERTICAL_DEPTH_LOCK:
+                req.vertical_mode = SetAssistMode.Request.VERTICAL_MANUAL
+            else:
+                req.vertical_mode = SetAssistMode.Request.VERTICAL_DEPTH_LOCK
+                req.latch_current_depth = True
+            self._call_assist_service(req, action)
+            return
 
-            lx = self.axis_states.get(0, 0.0)  # Left stick X
-            ly = self.axis_states.get(1, 0.0)  # Left stick Y
-            rx = self.axis_states.get(3, 0.0)  # Right stick X
-            ry = self.axis_states.get(4, 0.0)  # Right stick Y
+        if action == "toggle_altitude_lock":
+            req = SetAssistMode.Request()
+            if self.assist_state.vertical_mode == AssistState.VERTICAL_ALTITUDE_LOCK:
+                req.vertical_mode = SetAssistMode.Request.VERTICAL_DEPTH_LOCK
+                req.latch_current_depth = True
+            else:
+                req.vertical_mode = SetAssistMode.Request.VERTICAL_ALTITUDE_LOCK
+                req.latch_current_altitude = True
+            self._call_assist_service(req, action)
+            return
 
-            lt_raw = self.axis_states.get(2, -1.0)
-            rt_raw = self.axis_states.get(5, -1.0)
+        if action == "toggle_heading_lock":
+            req = SetAssistMode.Request()
+            req.set_heading_lock = True
+            req.heading_lock = not self.assist_state.heading_lock
+            if req.heading_lock:
+                req.latch_current_heading = True
+            self._call_assist_service(req, action)
+            return
 
-            lt = (lt_raw + 1.0) / 2.0
-            rt = (rt_raw + 1.0) / 2.0
+        if action == "toggle_position_hold":
+            req = SetAssistMode.Request()
+            req.set_position_hold = True
+            req.position_hold = not self.assist_state.position_hold
+            if req.position_hold:
+                req.latch_current_position = True
+            self._call_assist_service(req, action)
+            return
 
-            msg = Wrench()
-            msg.force.x = -ly * self.force_mags[0]  # Forward/backward
-            msg.force.y = -lx * self.force_mags[1]  # Left/right
-            msg.torque.z = -rx * self.torque_mags[0]  # Yaw
+        if action == "toggle_velocity_assist":
+            req = SetAssistMode.Request()
+            req.set_velocity_assist = True
+            req.velocity_assist = not self.assist_state.velocity_assist
+            self._call_assist_service(req, action)
+            return
 
-            msg.torque.y = -ry * self.torque_mags[1]  # Pitch
-
-            msg.force.z = (rt - lt) * self.force_mags[2]  # Up/down
-
-            self.force_pub.publish(msg)
+        if action in ("nudge_up", "nudge_down"):
+            direction = 1.0 if action == "nudge_up" else -1.0
+            req = SetAssistMode.Request()
+            if self.assist_state.vertical_mode == AssistState.VERTICAL_DEPTH_LOCK:
+                req.set_target_depth = True
+                # Upward nudge decreases depth below the surface.
+                req.target_depth = float(
+                    max(
+                        0.0,
+                        self.assist_state.target_depth
+                        - direction * self.depth_nudge_step,
+                    )
+                )
+                self._call_assist_service(req, action)
+            elif self.assist_state.vertical_mode == AssistState.VERTICAL_ALTITUDE_LOCK:
+                req.set_target_altitude = True
+                req.target_altitude = float(
+                    max(
+                        0.0,
+                        self.assist_state.target_altitude
+                        + direction * self.depth_nudge_step,
+                    )
+                )
+                self._call_assist_service(req, action)
+            return
 
     def destroy_node(self):
-        self.running = False
-        if self.js_fd:
-            os.close(self.js_fd)
+        """Publishes zero outputs on shutdown before destroying the node."""
+        if rclpy.ok():
+            try:
+                self._publish_zero_outputs()
+            except InvalidHandle as exc:
+                self.get_logger().debug(f"Could not zero outputs on shutdown: {exc}")
         super().destroy_node()
+
+    def _joy_callback(self, msg):
+        """Updates controller state and dispatches discrete rising-edge actions."""
+        self.last_joy_time = time.monotonic()
+        self.has_joy = True
+        if self.joy_timed_out:
+            self.get_logger().info("Joy stream resumed.")
+            self.joy_timed_out = False
+
+        for action in self.mapper.update(msg):
+            self.handle_action(action)
+
+    def _timer_callback(self):
+        """Publishes active control output while the /joy stream is fresh."""
+        if not self.has_joy:
+            return
+
+        if time.monotonic() - self.last_joy_time > self.joy_timeout_sec:
+            if not self.joy_timed_out:
+                self.get_logger().warning(
+                    f"No Joy message received for > {self.joy_timeout_sec:.2f}s; "
+                    "zeroing outputs."
+                )
+                self._publish_zero_outputs()
+                self.joy_timed_out = True
+            return
+
+        if self.current_mode == ControlMode.ASSISTED:
+            cmd = self.mapper.build_cmd_vel(
+                self.max_vel_x, self.max_vel_y, self.max_vel_z, self.max_yaw_rate
+            )
+            self.cmd_vel_pub.publish(cmd)
+        elif self.current_mode == ControlMode.MANUAL:
+            wrench = self.mapper.build_manual_wrench(self.force_mags, self.torque_mags)
+            self.force_pub.publish(wrench)
+
+    def _active_mode_callback(self, msg):
+        """Synchronizes local mode with control_mux."""
+        if msg.mode != self.current_mode:
+            self.get_logger().info(
+                f"Active mode updated: {self._mode_name(self.current_mode)} "
+                f"-> {self._mode_name(msg.mode)}"
+            )
+            self.current_mode = msg.mode
+
+    def _assist_state_callback(self, msg):
+        """Synchronizes local assist state with assisted_teleop_controller."""
+        prev = self.assist_state
+        self.assist_state = msg
+        if (
+            prev.vertical_mode != msg.vertical_mode
+            or prev.heading_lock != msg.heading_lock
+            or prev.position_hold != msg.position_hold
+            or prev.velocity_assist != msg.velocity_assist
+        ):
+            self.get_logger().info(
+                f"Assist state: vertical={msg.vertical_mode}, "
+                f"heading={msg.heading_lock}, pos_hold={msg.position_hold}, "
+                f"vel_assist={msg.velocity_assist}, dvl_valid={msg.dvl_valid}"
+            )
+
+    def _publish_mode(self, mode):
+        """Publishes a ControlMode switch request to control_mux."""
+        msg = ControlMode()
+        msg.mode = int(mode)
+        self.current_mode = int(mode)
+        self.mode_pub.publish(msg)
+        self.get_logger().info(f"Requested control mode: {self._mode_name(mode)}")
+
+    def _publish_zero_outputs(self):
+        """Publishes zero Twist and Wrench commands."""
+        self.cmd_vel_pub.publish(Twist())
+        self.force_pub.publish(Wrench())
+
+    def _call_assist_service(self, request, action_name):
+        """Calls SetAssistMode asynchronously without blocking the event loop."""
+        if not self.assist_cli.service_is_ready():
+            self.get_logger().warning(
+                f"SetAssistMode service unavailable for action '{action_name}'."
+            )
+            return
+        future = self.assist_cli.call_async(request)
+        future.add_done_callback(
+            lambda fut, name=action_name: self._on_assist_response(fut, name)
+        )
+
+    def _on_assist_response(self, future, action_name):
+        """Logs completion or rejection of a SetAssistMode call."""
+        exc = future.exception()
+        if exc is not None:
+            self.get_logger().warning(f"Action '{action_name}' failed: {exc}")
+            return
+
+        response = future.result()
+        if response is None:
+            return
+        if not response.success:
+            self.get_logger().warning(
+                f"Action '{action_name}' rejected: {response.message}"
+            )
+            return
+        self.assist_state = response.state
+        self.get_logger().info(f"Action '{action_name}' applied: {response.message}")
+
+    def _parse_mode(self, mode_str):
+        """Converts a mode name parameter string to a ControlMode constant."""
+        normalized = mode_str.strip().lower()
+        mapping = {
+            "manual": ControlMode.MANUAL,
+            "assisted": ControlMode.ASSISTED,
+            "auto": ControlMode.AUTO,
+            "estop": ControlMode.ESTOP,
+        }
+        return mapping.get(normalized, ControlMode.ASSISTED)
+
+    def _mode_name(self, mode):
+        """Formats a ControlMode constant as a readable string."""
+        names = {
+            ControlMode.MANUAL: "MANUAL",
+            ControlMode.ASSISTED: "ASSISTED",
+            ControlMode.AUTO: "AUTO",
+            ControlMode.ESTOP: "ESTOP",
+        }
+        return names.get(mode, f"UNKNOWN({mode})")
 
 
 def main(args=None):
+    """Entry point for the controller_teleop node."""
     rclpy.init(args=args)
     controller_teleop = ControllerTeleop()
     try:
@@ -132,7 +380,9 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        rclpy.shutdown()
+        controller_teleop.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

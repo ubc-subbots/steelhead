@@ -39,6 +39,15 @@ To launch the `robot_state_publisher` node with a robot model:
 
 Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` containing `model.urdf`.
 
+### Control Mux & Assisted Teleop Controller
+
+To launch the wrench arbiter and DVL/IMU assisted teleoperation controller:
+
+    ros2 launch steelhead_controls control_mux_launch.py initial_mode:=1
+    ros2 launch steelhead_controls assisted_teleop_controller_launch.py robot:=<ROBOT>
+
+Pass `use_ukf_velocity_fallback:=true` in Gazebo simulation when direct Water Linked DVL reports are absent.
+
 ## Nodes
 
 - `thrust_allocator` : A standalone node which subscribes to the desired forces and torques to act upon the AUV and publishes an array which contains the allocated forces and associated PWM signals given to each thruster based on the config file passed in on launch
@@ -141,6 +150,45 @@ Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` co
 
   ### Parameters
   - `force_{x,y,z,roll,pitch,yaw}_{p,i,d}` : PID gains for each respective axis.
+
+- `control_mux` : Wrench arbiter that acts as the sole publisher to `/steelhead/controls/input_forces`, switching cleanly between manual, assisted, autonomous, and estop modes with a command timeout watchdog.
+
+  ### Subscribed Topics
+  - `mode` (`steelhead_interfaces/msg/ControlMode`) : Requested active control mode.
+  - `manual/input_forces` (`geometry_msgs/msg/Wrench`) : Manual teleop wrench source.
+  - `assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Assisted teleop wrench source.
+  - `auto/input_forces` (`geometry_msgs/msg/Wrench`) : Autonomous controller wrench source.
+
+  ### Published Topics
+  - `input_forces` (`geometry_msgs/msg/Wrench`) : Selected wrench forwarded to `thrust_allocator`.
+  - `active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Currently active control mode.
+
+  ### Parameters
+  - `initial_mode` (`int`, default `1`) : Initial `ControlMode` (`0=MANUAL`, `1=ASSISTED`, `2=AUTO`, `3=ESTOP`).
+  - `command_timeout_sec` (`double`, default `0.5`) : Timeout before zeroing output when the active source stalls.
+  - `watchdog_rate_hz` (`double`, default `20.0`) : Watchdog check frequency.
+
+- `assisted_teleop_controller` : Direct cascaded pose/depth/altitude + DVL velocity controller that outputs stabilized body-frame `Wrench` commands to `controls/assisted/input_forces`. Supports roll/pitch leveling, heading lock, depth lock (pressure sensor), altitude lock (DVL bottom-track altitude with automatic dropout fallback to depth lock), active velocity assist/braking (DVL FRD rotated to FLU `base_link`), and XY station-keeping.
+
+  ### Subscribed Topics
+  - `controls/ukf/odometry/filtered` (`nav_msgs/msg/Odometry`) : Fused pose and velocity estimate.
+  - `drivers/imu/out` (`sensor_msgs/msg/Imu`) : IMU orientation fallback (TF-transformed to `base_link`).
+  - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`) : Depth sensor reading (lever-arm compensated to `base_link`).
+  - `drivers/dvl/velocity_report` (`marine_acoustic_msgs/msg/Dvl`) : Validated bottom-track velocity and altitude.
+  - `drivers/dvl/twist` (`geometry_msgs/msg/TwistWithCovarianceStamped`) : Validated bottom-track linear velocity.
+  - `teleop/cmd_vel` (`geometry_msgs/msg/Twist`) : Desired body-frame velocity (`linear.{x,y,z}`, `angular.z`).
+  - `controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Resets integrators and latches current targets when entering `ASSISTED` mode.
+
+  ### Published Topics
+  - `controls/assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Stabilized wrench command routed through `control_mux`.
+  - `controls/assisted/state` (`steelhead_interfaces/msg/AssistState`) : Active locks, target setpoints, and sensor validity flags.
+
+  ### Services
+  - `controls/assisted/set_mode` (`steelhead_interfaces/srv/SetAssistMode`) : Toggles lock modes and latches or overrides target depth, altitude, heading, and XY position.
+
+  ### Parameters
+  - Loaded from `robots/<ROBOT>/assisted_nav_config.yaml` (PID gains, velocity/force limits, timeouts, depth/altitude bounds, and initial lock states).
+  - `use_ukf_velocity_fallback` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
 
 ## Services
 

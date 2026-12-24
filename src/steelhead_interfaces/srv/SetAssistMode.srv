@@ -1,0 +1,27 @@
+uint8 VERTICAL_UNCHANGED = 255
+uint8 VERTICAL_MANUAL = 0
+uint8 VERTICAL_DEPTH_LOCK = 1
+uint8 VERTICAL_ALTITUDE_LOCK = 2
+
+uint8 vertical_mode 255
+bool set_heading_lock false
+bool heading_lock false
+bool set_position_hold false
+bool position_hold false
+bool set_velocity_assist false
+bool velocity_assist false
+
+bool latch_current_depth false
+bool set_target_depth false
+float32 target_depth 0.0
+
+bool latch_current_altitude false
+bool set_target_altitude false
+float32 target_altitude 0.0
+
+bool latch_current_heading false
+bool latch_current_position false
+---
+bool success
+string message
+AssistState state
