@@ -75,6 +75,10 @@ namespace steelhead_controls
                 wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::AUTO);
             });
 
+        pid_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
+            "pid/input_forces", rclcpp::QoS(10),
+            std::bind(&ControlMux::pidWrenchCallback, this, std::placeholders::_1));
+
         auto period = std::chrono::duration<double>(1.0 / watchdog_rate_hz_);
         watchdog_timer_ = this->create_wall_timer(
             std::chrono::duration_cast<std::chrono::nanoseconds>(period),
@@ -142,6 +146,17 @@ namespace steelhead_controls
         timed_out_ = false;
 
         output_pub_->publish(out);
+    }
+
+
+    void ControlMux::pidWrenchCallback(const geometry_msgs::msg::Wrench::SharedPtr msg)
+    {
+        if (active_mode_ != steelhead_interfaces::msg::ControlMode::ASSISTED &&
+            active_mode_ != steelhead_interfaces::msg::ControlMode::AUTO)
+        {
+            return;
+        }
+        wrenchCallback(msg, active_mode_);
     }
 
 

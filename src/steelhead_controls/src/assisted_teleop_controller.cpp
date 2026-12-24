@@ -22,18 +22,6 @@ namespace steelhead_controls
       max_depth_(5.0),
       min_altitude_(0.25),
       max_altitude_(5.0),
-      max_vx_(1.0),
-      max_vy_(0.8),
-      max_vz_(0.5),
-      max_hold_vel_(0.5),
-      max_force_x_(30.0),
-      max_force_y_(30.0),
-      max_force_z_(30.0),
-      max_torque_x_(20.0),
-      max_torque_y_(20.0),
-      max_torque_z_(20.0),
-      kp_xy_pos_(1.2),
-      kp_z_pos_(1.0),
       manual_force_x_scale_(15.0),
       manual_force_y_scale_(15.0),
       manual_force_z_scale_(15.0),
@@ -44,6 +32,7 @@ namespace steelhead_controls
       position_hold_(true),
       velocity_assist_(true),
       active_control_mode_(steelhead_interfaces::msg::ControlMode::ASSISTED),
+      pending_reset_(false),
       target_depth_(0.0),
       target_altitude_(1.0),
       target_yaw_(0.0),
@@ -98,8 +87,8 @@ namespace steelhead_controls
             "controls/active_mode", mode_qos,
             std::bind(&AssistedTeleopController::activeModeCallback, this, std::placeholders::_1));
 
-        wrench_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>(
-            "controls/assisted/input_forces", rclcpp::QoS(10));
+        setpoint_pub_ = this->create_publisher<steelhead_interfaces::msg::ControlSetpoint>(
+            "controls/assisted/setpoint", rclcpp::QoS(10));
 
         state_pub_ = this->create_publisher<steelhead_interfaces::msg::AssistState>(
             "controls/assisted/state", rclcpp::QoS(10));
@@ -147,60 +136,11 @@ namespace steelhead_controls
         min_altitude_ = this->declare_parameter<double>("min_altitude", 0.25);
         max_altitude_ = this->declare_parameter<double>("max_altitude", 5.0);
 
-        max_vx_ = this->declare_parameter<double>("max_vx", 1.0);
-        max_vy_ = this->declare_parameter<double>("max_vy", 0.8);
-        max_vz_ = this->declare_parameter<double>("max_vz", 0.5);
-        max_hold_vel_ = this->declare_parameter<double>("max_hold_vel", 0.5);
-        max_force_x_ = this->declare_parameter<double>("max_force_x", 30.0);
-        max_force_y_ = this->declare_parameter<double>("max_force_y", 30.0);
-        max_force_z_ = this->declare_parameter<double>("max_force_z", 30.0);
-        max_torque_x_ = this->declare_parameter<double>("max_torque_x", 20.0);
-        max_torque_y_ = this->declare_parameter<double>("max_torque_y", 20.0);
-        max_torque_z_ = this->declare_parameter<double>("max_torque_z", 20.0);
-
-        kp_xy_pos_ = this->declare_parameter<double>("kp_xy_pos", 1.2);
-        kp_z_pos_ = this->declare_parameter<double>("kp_z_pos", 1.0);
         manual_force_x_scale_ = this->declare_parameter<double>("manual_force_x_scale", 15.0);
         manual_force_y_scale_ = this->declare_parameter<double>("manual_force_y_scale", 15.0);
         manual_force_z_scale_ = this->declare_parameter<double>("manual_force_z_scale", 15.0);
         yaw_ff_ = this->declare_parameter<double>("yaw_ff", 15.0);
         buoyancy_ff_ = this->declare_parameter<double>("buoyancy_ff", 0.0);
-
-        pid_vx_.load(
-            this->declare_parameter<double>("vx_p", 20.0),
-            this->declare_parameter<double>("vx_i", 2.0),
-            this->declare_parameter<double>("vx_d", 0.0),
-            max_force_x_);
-        pid_vy_.load(
-            this->declare_parameter<double>("vy_p", 20.0),
-            this->declare_parameter<double>("vy_i", 2.0),
-            this->declare_parameter<double>("vy_d", 0.0),
-            max_force_y_);
-        pid_vz_.load(
-            this->declare_parameter<double>("vz_p", 25.0),
-            this->declare_parameter<double>("vz_i", 3.0),
-            this->declare_parameter<double>("vz_d", 0.0),
-            max_force_z_);
-        pid_z_pos_.load(
-            this->declare_parameter<double>("z_pos_p", 30.0),
-            this->declare_parameter<double>("z_pos_i", 2.0),
-            this->declare_parameter<double>("z_pos_d", 15.0),
-            max_force_z_);
-        pid_roll_.load(
-            this->declare_parameter<double>("roll_p", 40.0),
-            this->declare_parameter<double>("roll_i", 0.0),
-            this->declare_parameter<double>("roll_d", 20.0),
-            max_torque_x_);
-        pid_pitch_.load(
-            this->declare_parameter<double>("pitch_p", 40.0),
-            this->declare_parameter<double>("pitch_i", 0.0),
-            this->declare_parameter<double>("pitch_d", 20.0),
-            max_torque_y_);
-        pid_yaw_.load(
-            this->declare_parameter<double>("yaw_p", 50.0),
-            this->declare_parameter<double>("yaw_i", 0.0),
-            this->declare_parameter<double>("yaw_d", 10.0),
-            max_torque_z_);
 
         int init_vertical = static_cast<int>(this->declare_parameter<int>(
             "initial_vertical_mode",
@@ -326,11 +266,11 @@ namespace steelhead_controls
 
         if (entering_assisted)
         {
-            resetAllPids();
+            pending_reset_ = true;
             latchCurrentTargets(this->now());
             RCLCPP_INFO(
                 this->get_logger(),
-                "Entered ASSISTED mode: reset PID integrators and latched current targets.");
+                "Entered ASSISTED mode: scheduling PID reset and latching current targets.");
         }
     }
 
@@ -378,8 +318,7 @@ namespace steelhead_controls
             if (request->vertical_mode != vertical_mode_)
             {
                 vertical_mode_ = request->vertical_mode;
-                pid_vz_.reset();
-                pid_z_pos_.reset();
+                pending_reset_ = true;
                 if (vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_DEPTH_LOCK)
                 {
                     depth_latched_ = false;
@@ -394,24 +333,21 @@ namespace steelhead_controls
         if (request->set_heading_lock && request->heading_lock != heading_lock_)
         {
             heading_lock_ = request->heading_lock;
-            pid_yaw_.reset();
             heading_latched_ = false;
+            pending_reset_ = true;
         }
 
         if (request->set_position_hold && request->position_hold != position_hold_)
         {
             position_hold_ = request->position_hold;
-            pid_vx_.reset();
-            pid_vy_.reset();
             pos_latched_ = false;
+            pending_reset_ = true;
         }
 
         if (request->set_velocity_assist && request->velocity_assist != velocity_assist_)
         {
             velocity_assist_ = request->velocity_assist;
-            pid_vx_.reset();
-            pid_vy_.reset();
-            pid_vz_.reset();
+            pending_reset_ = true;
         }
 
         if (request->set_target_depth)
@@ -419,15 +355,13 @@ namespace steelhead_controls
             target_depth_ = std::clamp(
                 static_cast<double>(request->target_depth), min_depth_, max_depth_);
             depth_latched_ = true;
-            pid_z_pos_.reset();
-            pid_vz_.reset();
+            pending_reset_ = true;
         }
         else if (request->latch_current_depth && depth_valid)
         {
             target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
             depth_latched_ = true;
-            pid_z_pos_.reset();
-            pid_vz_.reset();
+            pending_reset_ = true;
         }
 
         if (request->set_target_altitude)
@@ -435,15 +369,13 @@ namespace steelhead_controls
             target_altitude_ = std::clamp(
                 static_cast<double>(request->target_altitude), min_altitude_, max_altitude_);
             alt_latched_ = true;
-            pid_z_pos_.reset();
-            pid_vz_.reset();
+            pending_reset_ = true;
         }
         else if (request->latch_current_altitude && dvl_alt_fresh)
         {
             target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
             alt_latched_ = true;
-            pid_z_pos_.reset();
-            pid_vz_.reset();
+            pending_reset_ = true;
         }
 
         if (request->latch_current_heading && imu_valid)
@@ -454,7 +386,7 @@ namespace steelhead_controls
             tf2::Matrix3x3(q_current).getRPY(roll, pitch, yaw);
             target_yaw_ = yaw;
             heading_latched_ = true;
-            pid_yaw_.reset();
+            pending_reset_ = true;
         }
 
         if (request->latch_current_position && ukf_fresh)
@@ -462,8 +394,7 @@ namespace steelhead_controls
             target_x_ = latest_odom_->pose.pose.position.x;
             target_y_ = latest_odom_->pose.pose.position.y;
             pos_latched_ = true;
-            pid_vx_.reset();
-            pid_vy_.reset();
+            pending_reset_ = true;
         }
 
         response->success = true;
@@ -476,6 +407,8 @@ namespace steelhead_controls
 
     void AssistedTeleopController::controlLoop()
     {
+        using Setpoint = steelhead_interfaces::msg::ControlSetpoint;
+
         rclcpp::Time now = this->now();
         if (now.nanoseconds() == 0)
         {
@@ -549,7 +482,14 @@ namespace steelhead_controls
             cmd = latest_cmd_;
         }
 
-        geometry_msgs::msg::Wrench wrench;
+        Setpoint sp;
+        sp.header.stamp = now;
+        sp.header.frame_id = base_frame_;
+        sp.velocity_measured.x = vel_x;
+        sp.velocity_measured.y = vel_y;
+        sp.velocity_measured.z = vel_z;
+        sp.velocity_measured_valid = vel_valid;
+        sp.pose_error.orientation.w = 1.0;
 
         // Attitude & Heading
         if (imu_valid)
@@ -575,9 +515,7 @@ namespace steelhead_controls
             double unused_yaw = 0.0;
             tf2::Matrix3x3(q_level_err).getRPY(err_roll, err_pitch, unused_yaw);
 
-            wrench.torque.x = pid_roll_.update(err_roll, dt);
-            wrench.torque.y = pid_pitch_.update(err_pitch, dt);
-
+            double err_yaw = 0.0;
             if (heading_lock_)
             {
                 if (!heading_latched_)
@@ -589,20 +527,32 @@ namespace steelhead_controls
                 {
                     target_yaw_ = normalizeAngle(target_yaw_ + cmd.angular.z * dt);
                 }
-
-                double err_yaw = normalizeAngle(target_yaw_ - yaw);
-                wrench.torque.z = pid_yaw_.update(err_yaw, dt);
+                err_yaw = normalizeAngle(target_yaw_ - yaw);
+                sp.yaw_mode = Setpoint::MODE_POSITION;
+                sp.feedforward.torque.z = 0.0;
             }
             else
             {
                 target_yaw_ = yaw;
                 heading_latched_ = true;
-                wrench.torque.z = yaw_ff_ * cmd.angular.z;
+                sp.yaw_mode = Setpoint::MODE_DIRECT;
+                sp.feedforward.torque.z = yaw_ff_ * cmd.angular.z;
             }
+
+            tf2::Quaternion q_err;
+            q_err.setRPY(err_roll, err_pitch, err_yaw);
+            q_err.normalize();
+            sp.pose_error.orientation.x = q_err.x();
+            sp.pose_error.orientation.y = q_err.y();
+            sp.pose_error.orientation.z = q_err.z();
+            sp.pose_error.orientation.w = q_err.w();
+            sp.stabilize_roll_pitch = true;
         }
         else
         {
-            wrench.torque.z = yaw_ff_ * cmd.angular.z;
+            sp.stabilize_roll_pitch = false;
+            sp.yaw_mode = Setpoint::MODE_DIRECT;
+            sp.feedforward.torque.z = yaw_ff_ * cmd.angular.z;
         }
 
         // Automatic DVL altitude dropout fallback
@@ -623,8 +573,7 @@ namespace steelhead_controls
             {
                 vertical_mode_ = steelhead_interfaces::msg::AssistState::VERTICAL_MANUAL;
             }
-            pid_vz_.reset();
-            pid_z_pos_.reset();
+            pending_reset_ = true;
             state_changed = true;
         }
 
@@ -642,17 +591,10 @@ namespace steelhead_controls
                 target_depth_ = std::clamp(
                     target_depth_ - cmd.linear.z * dt, min_depth_, max_depth_);
             }
-            double depth_err_up = current_depth - target_depth_;
-            if (vel_valid)
-            {
-                double vz_des = std::clamp(
-                    kp_z_pos_ * depth_err_up + cmd.linear.z, -max_vz_, max_vz_);
-                wrench.force.z = pid_vz_.update(vz_des - vel_z, dt) + buoyancy_ff_;
-            }
-            else
-            {
-                wrench.force.z = pid_z_pos_.update(depth_err_up, dt) + buoyancy_ff_;
-            }
+            sp.pose_error.position.z = current_depth - target_depth_;
+            sp.velocity_target.linear.z = cmd.linear.z;
+            sp.feedforward.force.z = buoyancy_ff_;
+            sp.z_mode = vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else if (
             vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_ALTITUDE_LOCK &&
@@ -668,17 +610,10 @@ namespace steelhead_controls
                 target_altitude_ = std::clamp(
                     target_altitude_ + cmd.linear.z * dt, min_altitude_, max_altitude_);
             }
-            double alt_err_up = target_altitude_ - current_altitude_;
-            if (vel_valid)
-            {
-                double vz_des = std::clamp(
-                    kp_z_pos_ * alt_err_up + cmd.linear.z, -max_vz_, max_vz_);
-                wrench.force.z = pid_vz_.update(vz_des - vel_z, dt) + buoyancy_ff_;
-            }
-            else
-            {
-                wrench.force.z = pid_z_pos_.update(alt_err_up, dt) + buoyancy_ff_;
-            }
+            sp.pose_error.position.z = target_altitude_ - current_altitude_;
+            sp.velocity_target.linear.z = cmd.linear.z;
+            sp.feedforward.force.z = buoyancy_ff_;
+            sp.z_mode = vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else
         {
@@ -690,14 +625,16 @@ namespace steelhead_controls
             {
                 target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
             }
+            sp.velocity_target.linear.z = cmd.linear.z;
             if (velocity_assist_ && vel_valid)
             {
-                double vz_des = std::clamp(cmd.linear.z, -max_vz_, max_vz_);
-                wrench.force.z = pid_vz_.update(vz_des - vel_z, dt) + buoyancy_ff_;
+                sp.z_mode = Setpoint::MODE_VELOCITY;
+                sp.feedforward.force.z = buoyancy_ff_;
             }
             else
             {
-                wrench.force.z = manual_force_z_scale_ * cmd.linear.z + buoyancy_ff_;
+                sp.z_mode = Setpoint::MODE_DIRECT;
+                sp.feedforward.force.z = manual_force_z_scale_ * cmd.linear.z + buoyancy_ff_;
             }
         }
 
@@ -715,11 +652,14 @@ namespace steelhead_controls
             }
 
             tf2::Vector3 err_world(target_x_ - odom_x, target_y_ - odom_y, 0.0);
-            tf2::Vector3 err_body = imu_valid ? tf2::quatRotate(q_current.inverse(), err_world) : err_world;
-            double vx_des = std::clamp(kp_xy_pos_ * err_body.x(), -max_hold_vel_, max_hold_vel_);
-            double vy_des = std::clamp(kp_xy_pos_ * err_body.y(), -max_hold_vel_, max_hold_vel_);
-            wrench.force.x = pid_vx_.update(vx_des - vel_x, dt);
-            wrench.force.y = pid_vy_.update(vy_des - vel_y, dt);
+            tf2::Vector3 err_body =
+                imu_valid ? tf2::quatRotate(q_current.inverse(), err_world) : err_world;
+            sp.pose_error.position.x = err_body.x();
+            sp.pose_error.position.y = err_body.y();
+            sp.velocity_target.linear.x = 0.0;
+            sp.velocity_target.linear.y = 0.0;
+            sp.x_mode = Setpoint::MODE_CASCADED;
+            sp.y_mode = Setpoint::MODE_CASCADED;
         }
         else if (velocity_assist_ && vel_valid)
         {
@@ -729,26 +669,23 @@ namespace steelhead_controls
                 target_y_ = latest_odom_->pose.pose.position.y;
                 pos_latched_ = true;
             }
-            double vx_des = std::clamp(cmd.linear.x, -max_vx_, max_vx_);
-            double vy_des = std::clamp(cmd.linear.y, -max_vy_, max_vy_);
-            wrench.force.x = pid_vx_.update(vx_des - vel_x, dt);
-            wrench.force.y = pid_vy_.update(vy_des - vel_y, dt);
+            sp.velocity_target.linear.x = cmd.linear.x;
+            sp.velocity_target.linear.y = cmd.linear.y;
+            sp.x_mode = Setpoint::MODE_VELOCITY;
+            sp.y_mode = Setpoint::MODE_VELOCITY;
         }
         else
         {
-            wrench.force.x = manual_force_x_scale_ * cmd.linear.x;
-            wrench.force.y = manual_force_y_scale_ * cmd.linear.y;
+            sp.feedforward.force.x = manual_force_x_scale_ * cmd.linear.x;
+            sp.feedforward.force.y = manual_force_y_scale_ * cmd.linear.y;
+            sp.x_mode = Setpoint::MODE_DIRECT;
+            sp.y_mode = Setpoint::MODE_DIRECT;
         }
         was_xy_active_ = xy_active;
 
-        wrench.force.x = sanitize(wrench.force.x, max_force_x_);
-        wrench.force.y = sanitize(wrench.force.y, max_force_y_);
-        wrench.force.z = sanitize(wrench.force.z, max_force_z_);
-        wrench.torque.x = sanitize(wrench.torque.x, max_torque_x_);
-        wrench.torque.y = sanitize(wrench.torque.y, max_torque_y_);
-        wrench.torque.z = sanitize(wrench.torque.z, max_torque_z_);
-
-        wrench_pub_->publish(wrench);
+        sp.reset_integrators = pending_reset_;
+        pending_reset_ = false;
+        setpoint_pub_->publish(sp);
 
         if (state_changed || (now - last_state_pub_time_).seconds() >= STATE_PUBLISH_PERIOD_SEC)
         {
@@ -981,18 +918,6 @@ namespace steelhead_controls
     }
 
 
-    void AssistedTeleopController::resetAllPids()
-    {
-        pid_vx_.reset();
-        pid_vy_.reset();
-        pid_vz_.reset();
-        pid_z_pos_.reset();
-        pid_roll_.reset();
-        pid_pitch_.reset();
-        pid_yaw_.reset();
-    }
-
-
     void AssistedTeleopController::latchCurrentTargets(const rclcpp::Time & now)
     {
         depth_latched_ = false;
@@ -1045,16 +970,6 @@ namespace steelhead_controls
     double AssistedTeleopController::normalizeAngle(double angle)
     {
         return std::atan2(std::sin(angle), std::cos(angle));
-    }
-
-
-    double AssistedTeleopController::sanitize(double value, double limit)
-    {
-        if (!std::isfinite(value))
-        {
-            return 0.0;
-        }
-        return std::clamp(value, -limit, limit);
     }
 
 

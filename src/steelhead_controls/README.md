@@ -39,14 +39,15 @@ To launch the `robot_state_publisher` node with a robot model:
 
 Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` containing `model.urdf`.
 
-### Control Mux & Assisted Teleop Controller
+### Control Mux, Unified PID & Assisted Teleop Controller
 
-To launch the wrench arbiter and DVL/IMU assisted teleoperation controller:
+To launch the wrench arbiter, unified PID controller, and DVL/IMU assisted teleoperation setpoint generator:
 
     ros2 launch steelhead_controls control_mux_launch.py initial_mode:=1
-    ros2 launch steelhead_controls assisted_teleop_controller_launch.py robot:=<ROBOT>
+    ros2 launch steelhead_controls pid_controller_launch.py robot:=<ROBOT> use_control_mode:=true output_forces_topic:=/steelhead/controls/pid/input_forces
+    ros2 launch steelhead_controls assisted_teleop_controller_launch.py
 
-Pass `use_ukf_velocity_fallback:=true` in Gazebo simulation when direct Water Linked DVL reports are absent.
+All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_config.yaml`. Pass `use_ukf_velocity_fallback:=true` to `assisted_teleop_controller_launch.py` in Gazebo simulation when direct Water Linked DVL reports are absent.
 
 ## Nodes
 
@@ -140,24 +141,34 @@ Pass `use_ukf_velocity_fallback:=true` in Gazebo simulation when direct Water Li
   - The vehicle base frame defaults to `base_link` via the `base_frame` parameter. The node listens to `/tf` to transform the IMU orientation and depth sensor lever-arm offsets into the vehicle's base frame.
   - Adjustments published to hover_adjust should terminate with a zeroed wrench when finished, else it will continue onward. The final message should also be a partial adjustment.
 
-- `pid_controller` : A standalone node that provides PID control for the AUV.
+- `pid_controller` : Unified PID controller for both autonomous missions (`input_pose` / `auto/setpoint`) and assisted teleop (`assisted/setpoint`). All position, attitude, cascaded velocity, and limit parameters live in `robots/<ROBOT>/pid_config.yaml`.
 
   ### Subscribed Topics
-  - `/steelhead/controls/input_pose` (`geometry_msgs/msg/Pose`) : Pose error to be driven to zero by the PID controller.
+  - `/steelhead/controls/input_pose` (`geometry_msgs/msg/Pose`) : Legacy pose error used directly when `use_control_mode` is `false`, or in `AUTO` mode when no fresh `auto/setpoint` is present.
+  - `/steelhead/controls/assisted/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Per-axis setpoint from `assisted_teleop_controller` (used in `ASSISTED` mode).
+  - `/steelhead/controls/auto/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Optional per-axis autonomous setpoint (takes precedence over `input_pose` in `AUTO` mode when fresh).
+  - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Resets integrators and gates active inputs when `use_control_mode` is `true`.
 
   ### Published Topics
-  - `/steelhead/controls/input_forces` (`geometry_msgs/msg/Wrench`) : Output forces and torques.
+  - `/steelhead/controls/input_forces` (`geometry_msgs/msg/Wrench`) : Output forces and torques (overridable via `output_forces_topic`, e.g. `/steelhead/controls/pid/input_forces` when routed through `control_mux`).
 
   ### Parameters
-  - `force_{x,y,z,roll,pitch,yaw}_{p,i,d}` : PID gains for each respective axis.
+  - `force_{x,y,z,roll,pitch,yaw}_{p,i,d}` : Position and attitude PID gains.
+  - `vel_{x,y,z}_{p,i,d}` : Inner linear velocity PID gains used in `MODE_VELOCITY` and `MODE_CASCADED`.
+  - `kp_xy_pos`, `kp_z_pos` : Outer position-to-velocity gains for `MODE_CASCADED`.
+  - `max_vx`, `max_vy`, `max_vz`, `max_hold_vel` : Velocity clamps (m/s).
+  - `max_force_{x,y,z}`, `max_torque_{x,y,z}` : Wrench clamps applied in setpoint / `use_control_mode` modes.
+  - `use_control_mode` (`bool`, default `false`) : Gates inputs by `active_mode` for shared `ASSISTED`/`AUTO` control.
+  - `output_forces_topic` (`string`, default `/steelhead/controls/input_forces`).
 
 - `control_mux` : Wrench arbiter that acts as the sole publisher to `/steelhead/controls/input_forces`, switching cleanly between manual, assisted, autonomous, and estop modes with a command timeout watchdog.
 
   ### Subscribed Topics
   - `mode` (`steelhead_interfaces/msg/ControlMode`) : Requested active control mode.
+  - `pid/input_forces` (`geometry_msgs/msg/Wrench`) : Unified `pid_controller` output (forwarded in both `ASSISTED` and `AUTO` modes).
   - `manual/input_forces` (`geometry_msgs/msg/Wrench`) : Manual teleop wrench source.
-  - `assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Assisted teleop wrench source.
-  - `auto/input_forces` (`geometry_msgs/msg/Wrench`) : Autonomous controller wrench source.
+  - `assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Optional standalone assisted wrench source.
+  - `auto/input_forces` (`geometry_msgs/msg/Wrench`) : Optional standalone autonomous wrench source.
 
   ### Published Topics
   - `input_forces` (`geometry_msgs/msg/Wrench`) : Selected wrench forwarded to `thrust_allocator`.
@@ -168,7 +179,7 @@ Pass `use_ukf_velocity_fallback:=true` in Gazebo simulation when direct Water Li
   - `command_timeout_sec` (`double`, default `0.5`) : Timeout before zeroing output when the active source stalls.
   - `watchdog_rate_hz` (`double`, default `20.0`) : Watchdog check frequency.
 
-- `assisted_teleop_controller` : Direct cascaded pose/depth/altitude + DVL velocity controller that outputs stabilized body-frame `Wrench` commands to `controls/assisted/input_forces`. Supports roll/pitch leveling, heading lock, depth lock (pressure sensor), altitude lock (DVL bottom-track altitude with automatic dropout fallback to depth lock), active velocity assist/braking (DVL FRD rotated to FLU `base_link`), and XY station-keeping.
+- `assisted_teleop_controller` : Sensor/lock manager for assisted teleoperation. Manages roll/pitch leveling, heading lock, depth lock (pressure sensor), altitude lock (DVL bottom-track altitude with automatic dropout fallback to depth lock), velocity assist/braking (DVL FRD rotated to FLU `base_link`), and XY station-keeping, publishing `ControlSetpoint` messages to the unified `pid_controller`.
 
   ### Subscribed Topics
   - `controls/ukf/odometry/filtered` (`nav_msgs/msg/Odometry`) : Fused pose and velocity estimate.
@@ -177,18 +188,18 @@ Pass `use_ukf_velocity_fallback:=true` in Gazebo simulation when direct Water Li
   - `drivers/dvl/velocity_report` (`marine_acoustic_msgs/msg/Dvl`) : Validated bottom-track velocity and altitude.
   - `drivers/dvl/twist` (`geometry_msgs/msg/TwistWithCovarianceStamped`) : Validated bottom-track linear velocity.
   - `teleop/cmd_vel` (`geometry_msgs/msg/Twist`) : Desired body-frame velocity (`linear.{x,y,z}`, `angular.z`).
-  - `controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Resets integrators and latches current targets when entering `ASSISTED` mode.
+  - `controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Schedules PID integrator reset and latches current targets when entering `ASSISTED` mode.
 
   ### Published Topics
-  - `controls/assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Stabilized wrench command routed through `control_mux`.
+  - `controls/assisted/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Per-axis control setpoint for the unified `pid_controller`.
   - `controls/assisted/state` (`steelhead_interfaces/msg/AssistState`) : Active locks, target setpoints, and sensor validity flags.
 
   ### Services
   - `controls/assisted/set_mode` (`steelhead_interfaces/srv/SetAssistMode`) : Toggles lock modes and latches or overrides target depth, altitude, heading, and XY position.
 
   ### Parameters
-  - Loaded from `robots/<ROBOT>/assisted_nav_config.yaml` (PID gains, velocity/force limits, timeouts, depth/altitude bounds, and initial lock states).
   - `use_ukf_velocity_fallback` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
+  - Timeouts, depth/altitude bounds, manual feedforward scales, and initial lock states (all PID gains live in `pid_config.yaml`).
 
 ## Services
 

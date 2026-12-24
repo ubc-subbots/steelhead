@@ -163,6 +163,22 @@ def generate_launch_description():
         }.items(),
     )
 
+    pid_controller = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_controls"),
+                "launch",
+                "pid_controller_launch.py",
+            )
+        ),
+        launch_arguments={
+            "robot": LaunchConfiguration("robot"),
+            "use_sim_time": "false",
+            "use_control_mode": "true",
+            "output_forces_topic": "/steelhead/controls/pid/input_forces",
+        }.items(),
+    )
+
     assisted_controller = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -172,7 +188,6 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "robot": LaunchConfiguration("robot"),
             "use_sim_time": "false",
             "use_ukf_velocity_fallback": "false",
         }.items(),
@@ -211,6 +226,7 @@ def generate_launch_description():
     ld.add_action(state_estimator)
     ld.add_action(thrust_allocator)
     ld.add_action(control_mux)
+    ld.add_action(pid_controller)
     ld.add_action(assisted_controller)
     ld.add_action(controller_teleop)
 

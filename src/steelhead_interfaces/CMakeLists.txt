@@ -39,6 +39,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/HydrophoneFeedback.msg"
   "msg/PingerAngle.msg"
   "msg/ControlMode.msg"
+  "msg/ControlSetpoint.msg"
   "msg/AssistState.msg"
   "srv/SetAssistMode.srv"
   DEPENDENCIES builtin_interfaces std_msgs sensor_msgs geometry_msgs
