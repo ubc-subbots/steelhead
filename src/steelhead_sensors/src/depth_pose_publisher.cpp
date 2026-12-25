@@ -22,7 +22,11 @@ namespace sensors
       max_valid_depth_(20.0),
       imu_timeout_sec_(0.5),
       use_ros_time_(true),
-      have_imu_(false)
+      have_imu_(false),
+      has_cached_depth_offset_(false),
+      cached_depth_offset_base_(0.0, 0.0, 0.0),
+      has_cached_imu_rot_(false),
+      cached_imu_base_to_sensor_inv_(0.0, 0.0, 0.0, 1.0)
     {
         base_frame_ = this->declare_parameter<std::string>("base_frame", "base_link");
         odom_frame_ = this->declare_parameter<std::string>("odom_frame", "odom");
@@ -79,47 +83,58 @@ namespace sensors
 
         if (!msg->header.frame_id.empty() && msg->header.frame_id != base_frame_)
         {
-            std::string tf_err;
-            if (tf_buffer_->canTransform(
-                    base_frame_, msg->header.frame_id, tf2::TimePointZero, &tf_err))
+            bool have_offset =
+                has_cached_depth_offset_ && cached_depth_frame_ == msg->header.frame_id;
+            if (!have_offset)
             {
-                try
+                std::string tf_err;
+                if (tf_buffer_->canTransform(
+                        base_frame_, msg->header.frame_id, tf2::TimePointZero, &tf_err))
                 {
-                    auto tf = tf_buffer_->lookupTransform(
-                        base_frame_, msg->header.frame_id, tf2::TimePointZero);
-                    tf2::Vector3 sensor_offset_base(
-                        tf.transform.translation.x,
-                        tf.transform.translation.y,
-                        tf.transform.translation.z);
-
-                    tf2::Quaternion q_base;
-                    tf2::Vector3 sensor_offset_world = sensor_offset_base;
-                    if (getFreshBaseOrientation(now, q_base))
+                    try
                     {
-                        sensor_offset_world = tf2::quatRotate(q_base, sensor_offset_base);
+                        auto tf = tf_buffer_->lookupTransform(
+                            base_frame_, msg->header.frame_id, tf2::TimePointZero);
+                        cached_depth_offset_base_ = tf2::Vector3(
+                            tf.transform.translation.x,
+                            tf.transform.translation.y,
+                            tf.transform.translation.z);
+                        cached_depth_frame_ = msg->header.frame_id;
+                        has_cached_depth_offset_ = true;
+                        have_offset = true;
                     }
-                    // Sensor below base_link has negative offset.z and reads deeper,
-                    // so adding sensor_offset_world.z converts sensor depth to base_link.
-                    depth_base += sensor_offset_world.z();
+                    catch (const tf2::TransformException & ex)
+                    {
+                        RCLCPP_WARN_ONCE(
+                            this->get_logger(),
+                            "Could not transform depth sensor offset from %s to %s: %s",
+                            msg->header.frame_id.c_str(),
+                            base_frame_.c_str(),
+                            ex.what());
+                    }
                 }
-                catch (const tf2::TransformException & ex)
+                else
                 {
                     RCLCPP_WARN_ONCE(
                         this->get_logger(),
-                        "Could not transform depth sensor offset from %s to %s: %s",
+                        "Waiting for TF %s -> %s for depth lever-arm compensation: %s",
                         msg->header.frame_id.c_str(),
                         base_frame_.c_str(),
-                        ex.what());
+                        tf_err.c_str());
                 }
             }
-            else
+
+            if (have_offset)
             {
-                RCLCPP_WARN_ONCE(
-                    this->get_logger(),
-                    "Waiting for TF %s -> %s for depth lever-arm compensation: %s",
-                    msg->header.frame_id.c_str(),
-                    base_frame_.c_str(),
-                    tf_err.c_str());
+                tf2::Quaternion q_base;
+                tf2::Vector3 sensor_offset_world = cached_depth_offset_base_;
+                if (getFreshBaseOrientation(now, q_base))
+                {
+                    sensor_offset_world = tf2::quatRotate(q_base, cached_depth_offset_base_);
+                }
+                // Sensor below base_link has negative offset.z and reads deeper,
+                // so adding sensor_offset_world.z converts sensor depth to base_link.
+                depth_base += sensor_offset_world.z();
             }
         }
 
@@ -174,34 +189,49 @@ namespace sensors
         q_sensor.normalize();
         q_out = q_sensor;
 
-        std::string tf_err;
         if (!latest_imu_->header.frame_id.empty() &&
-            latest_imu_->header.frame_id != base_frame_ &&
-            tf_buffer_->canTransform(
-                base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero, &tf_err))
+            latest_imu_->header.frame_id != base_frame_)
         {
-            try
+            bool have_rot =
+                has_cached_imu_rot_ && cached_imu_frame_ == latest_imu_->header.frame_id;
+            if (!have_rot)
             {
-                auto tf = tf_buffer_->lookupTransform(
-                    base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero);
-                tf2::Quaternion q_base_sensor(
-                    tf.transform.rotation.x,
-                    tf.transform.rotation.y,
-                    tf.transform.rotation.z,
-                    tf.transform.rotation.w);
-                if (q_base_sensor.length2() > 1e-12)
+                std::string tf_err;
+                if (tf_buffer_->canTransform(
+                        base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero, &tf_err))
                 {
-                    q_out = (q_sensor * q_base_sensor.normalized().inverse()).normalized();
+                    try
+                    {
+                        auto tf = tf_buffer_->lookupTransform(
+                            base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero);
+                        tf2::Quaternion q_base_sensor(
+                            tf.transform.rotation.x,
+                            tf.transform.rotation.y,
+                            tf.transform.rotation.z,
+                            tf.transform.rotation.w);
+                        if (q_base_sensor.length2() > 1e-12)
+                        {
+                            cached_imu_base_to_sensor_inv_ = q_base_sensor.normalized().inverse();
+                            cached_imu_frame_ = latest_imu_->header.frame_id;
+                            has_cached_imu_rot_ = true;
+                            have_rot = true;
+                        }
+                    }
+                    catch (const tf2::TransformException & ex)
+                    {
+                        RCLCPP_WARN_ONCE(
+                            this->get_logger(),
+                            "Could not transform IMU orientation from %s to %s: %s",
+                            latest_imu_->header.frame_id.c_str(),
+                            base_frame_.c_str(),
+                            ex.what());
+                    }
                 }
             }
-            catch (const tf2::TransformException & ex)
+
+            if (have_rot)
             {
-                RCLCPP_WARN_ONCE(
-                    this->get_logger(),
-                    "Could not transform IMU orientation from %s to %s: %s",
-                    latest_imu_->header.frame_id.c_str(),
-                    base_frame_.c_str(),
-                    ex.what());
+                q_out = (q_sensor * cached_imu_base_to_sensor_inv_).normalized();
             }
         }
 

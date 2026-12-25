@@ -93,9 +93,7 @@ def generate_launch_description():
                 "device_name": ParameterValue(
                     LaunchConfiguration("device_name"), value_type=str
                 ),
-                "deadzone": ParameterValue(
-                    LaunchConfiguration("deadzone"), value_type=float
-                ),
+                "deadzone": 0.0,
                 "autorepeat_rate": ParameterValue(
                     LaunchConfiguration("autorepeat_rate"), value_type=float
                 ),

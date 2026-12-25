@@ -192,6 +192,9 @@ if(BUILD_TESTING)
   add_launch_test(
     test/test_thrust_allocator_launch.py
   )
+  add_launch_test(
+    test/test_assisted_nav_launch.py
+  )
 endif()
 
 

@@ -61,20 +61,6 @@ namespace steelhead_controls
                 wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::MANUAL);
             });
 
-        assisted_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
-            "assisted/input_forces", rclcpp::QoS(10),
-            [this](const geometry_msgs::msg::Wrench::SharedPtr msg)
-            {
-                wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::ASSISTED);
-            });
-
-        auto_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
-            "auto/input_forces", rclcpp::QoS(10),
-            [this](const geometry_msgs::msg::Wrench::SharedPtr msg)
-            {
-                wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::AUTO);
-            });
-
         pid_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
             "pid/input_forces", rclcpp::QoS(10),
             std::bind(&ControlMux::pidWrenchCallback, this, std::placeholders::_1));

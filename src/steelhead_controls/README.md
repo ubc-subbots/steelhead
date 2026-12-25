@@ -141,12 +141,11 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   - The vehicle base frame defaults to `base_link` via the `base_frame` parameter. The node listens to `/tf` to transform the IMU orientation and depth sensor lever-arm offsets into the vehicle's base frame.
   - Adjustments published to hover_adjust should terminate with a zeroed wrench when finished, else it will continue onward. The final message should also be a partial adjustment.
 
-- `pid_controller` : Unified PID controller for both autonomous missions (`input_pose` / `auto/setpoint`) and assisted teleop (`assisted/setpoint`). All position, attitude, cascaded velocity, and limit parameters live in `robots/<ROBOT>/pid_config.yaml`.
+- `pid_controller` : Unified PID controller for both autonomous missions (`input_pose`) and assisted teleop (`assisted/setpoint`). All position, attitude, cascaded velocity, and limit parameters live in `robots/<ROBOT>/pid_config.yaml`.
 
   ### Subscribed Topics
-  - `/steelhead/controls/input_pose` (`geometry_msgs/msg/Pose`) : Legacy pose error used directly when `use_control_mode` is `false`, or in `AUTO` mode when no fresh `auto/setpoint` is present.
+  - `/steelhead/controls/input_pose` (`geometry_msgs/msg/Pose`) : Pose error used directly when `use_control_mode` is `false`, or in `AUTO` mode when `use_control_mode` is `true`.
   - `/steelhead/controls/assisted/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Per-axis setpoint from `assisted_teleop_controller` (used in `ASSISTED` mode).
-  - `/steelhead/controls/auto/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Optional per-axis autonomous setpoint (takes precedence over `input_pose` in `AUTO` mode when fresh).
   - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Resets integrators and gates active inputs when `use_control_mode` is `true`.
 
   ### Published Topics
@@ -167,8 +166,6 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   - `mode` (`steelhead_interfaces/msg/ControlMode`) : Requested active control mode.
   - `pid/input_forces` (`geometry_msgs/msg/Wrench`) : Unified `pid_controller` output (forwarded in both `ASSISTED` and `AUTO` modes).
   - `manual/input_forces` (`geometry_msgs/msg/Wrench`) : Manual teleop wrench source.
-  - `assisted/input_forces` (`geometry_msgs/msg/Wrench`) : Optional standalone assisted wrench source.
-  - `auto/input_forces` (`geometry_msgs/msg/Wrench`) : Optional standalone autonomous wrench source.
 
   ### Published Topics
   - `input_forces` (`geometry_msgs/msg/Wrench`) : Selected wrench forwarded to `thrust_allocator`.
@@ -184,14 +181,14 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   ### Subscribed Topics
   - `controls/ukf/odometry/filtered` (`nav_msgs/msg/Odometry`) : Fused pose and velocity estimate.
   - `drivers/imu/out` (`sensor_msgs/msg/Imu`) : IMU orientation fallback (TF-transformed to `base_link`).
-  - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`) : Depth sensor reading (lever-arm compensated to `base_link`).
-  - `drivers/dvl/velocity_report` (`marine_acoustic_msgs/msg/Dvl`) : Validated bottom-track velocity and altitude.
-  - `drivers/dvl/twist` (`geometry_msgs/msg/TwistWithCovarianceStamped`) : Validated bottom-track linear velocity.
+  - `drivers/depth/pose` (`geometry_msgs/msg/PoseWithCovarianceStamped`) : Lever-arm compensated depth from `depth_pose_publisher` (Z in `odom`, negative below surface).
+  - `drivers/dvl/velocity_report` (`marine_acoustic_msgs/msg/Dvl`) : Validated bottom-track altitude.
+  - `drivers/dvl/twist` (`geometry_msgs/msg/TwistWithCovarianceStamped`) : Covariance-filtered bottom-track linear velocity.
   - `teleop/cmd_vel` (`geometry_msgs/msg/Twist`) : Desired body-frame velocity (`linear.{x,y,z}`, `angular.z`).
   - `controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Schedules PID integrator reset and latches current targets when entering `ASSISTED` mode.
 
   ### Published Topics
-  - `controls/assisted/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Per-axis control setpoint for the unified `pid_controller`.
+  - `controls/assisted/setpoint` (`steelhead_interfaces/msg/ControlSetpoint`) : Per-axis control setpoint for the unified `pid_controller` (published while in `ASSISTED` mode).
   - `controls/assisted/state` (`steelhead_interfaces/msg/AssistState`) : Active locks, target setpoints, and sensor validity flags.
 
   ### Services
@@ -199,6 +196,7 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
 
   ### Parameters
   - `use_ukf_velocity_fallback` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
+  - `pos_hold_settle_speed` (`double`, default `0.05`) : Horizontal speed threshold (m/s) below which XY position hold latches after stick release (brakes in velocity mode above this speed).
   - Timeouts, depth/altitude bounds, manual feedforward scales, and initial lock states (all PID gains live in `pid_config.yaml`).
 
 ## Services

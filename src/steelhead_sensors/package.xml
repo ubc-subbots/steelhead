@@ -23,5 +23,7 @@
   <exec_depend>python3-serial</exec_depend>
   <exec_depend>lifecycle_msgs</exec_depend>
   <exec_depend>waterlinked_dvl_driver</exec_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>python3-pytest</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

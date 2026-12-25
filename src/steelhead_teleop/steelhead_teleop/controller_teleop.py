@@ -118,8 +118,6 @@ class ControllerTeleop(Node):
             SetAssistMode, "/steelhead/controls/assisted/set_mode"
         )
 
-        self._publish_mode(self.current_mode)
-
         rate = publish_rate_hz if publish_rate_hz > 0.0 else 50.0
         self.loop_timer = self.create_timer(1.0 / rate, self._timer_callback)
 

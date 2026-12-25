@@ -9,6 +9,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/imu.hpp"
 #include "tf2/LinearMath/Quaternion.hpp"
+#include "tf2/LinearMath/Vector3.hpp"
 #include "tf2_ros/buffer.hpp"
 #include "tf2_ros/transform_listener.hpp"
 
@@ -92,6 +93,13 @@ namespace sensors
             bool have_imu_;
             sensor_msgs::msg::Imu::SharedPtr latest_imu_;
             rclcpp::Time last_imu_time_;
+
+            mutable std::string cached_depth_frame_;
+            mutable bool has_cached_depth_offset_;
+            mutable tf2::Vector3 cached_depth_offset_base_;
+            mutable std::string cached_imu_frame_;
+            mutable bool has_cached_imu_rot_;
+            mutable tf2::Quaternion cached_imu_base_to_sensor_inv_;
 
             std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
             std::shared_ptr<tf2_ros::TransformListener> tf_listener_;

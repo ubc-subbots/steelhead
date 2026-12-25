@@ -18,6 +18,7 @@ namespace steelhead_controls
       min_good_beams_(3),
       use_ukf_velocity_fallback_(false),
       stick_deadband_(0.05),
+      pos_hold_settle_speed_(0.05),
       min_depth_(0.0),
       max_depth_(5.0),
       min_altitude_(0.25),
@@ -42,16 +43,19 @@ namespace steelhead_controls
       alt_latched_(false),
       heading_latched_(false),
       pos_latched_(false),
-      was_xy_active_(false),
       have_odom_(false),
       have_imu_(false),
-      have_pressure_(false),
+      have_depth_pose_(false),
       have_dvl_vel_(false),
       have_dvl_alt_(false),
       have_cmd_(false),
       have_last_loop_time_(false),
       dvl_vel_body_(0.0, 0.0, 0.0),
-      current_altitude_(0.0)
+      current_altitude_(0.0),
+      has_cached_imu_rot_(false),
+      cached_imu_base_to_sensor_inv_(0.0, 0.0, 0.0, 1.0),
+      has_cached_dvl_rot_(false),
+      cached_dvl_to_base_rot_(0.0, 0.0, 0.0, 1.0)
     {
         loadParameters();
 
@@ -66,9 +70,13 @@ namespace steelhead_controls
             "drivers/imu/out", rclcpp::QoS(10),
             std::bind(&AssistedTeleopController::imuCallback, this, std::placeholders::_1));
 
-        pressure_sub_ = this->create_subscription<steelhead_interfaces::msg::PressureSensor>(
-            "drivers/pressure_sensor", rclcpp::QoS(10),
-            std::bind(&AssistedTeleopController::pressureCallback, this, std::placeholders::_1));
+        depth_pose_sub_ =
+            this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+                "drivers/depth/pose", rclcpp::QoS(10),
+                std::bind(
+                    &AssistedTeleopController::depthPoseCallback,
+                    this,
+                    std::placeholders::_1));
 
         dvl_report_sub_ = this->create_subscription<marine_acoustic_msgs::msg::Dvl>(
             "drivers/dvl/velocity_report", rclcpp::QoS(10),
@@ -130,6 +138,12 @@ namespace steelhead_controls
         use_ukf_velocity_fallback_ =
             this->declare_parameter<bool>("use_ukf_velocity_fallback", false);
         stick_deadband_ = this->declare_parameter<double>("stick_deadband", 0.05);
+        pos_hold_settle_speed_ =
+            this->declare_parameter<double>("pos_hold_settle_speed", 0.05);
+        if (pos_hold_settle_speed_ < 0.0)
+        {
+            pos_hold_settle_speed_ = 0.05;
+        }
 
         min_depth_ = this->declare_parameter<double>("min_depth", 0.0);
         max_depth_ = this->declare_parameter<double>("max_depth", 5.0);
@@ -173,16 +187,16 @@ namespace steelhead_controls
     }
 
 
-    void AssistedTeleopController::pressureCallback(
-        const steelhead_interfaces::msg::PressureSensor::SharedPtr msg)
+    void AssistedTeleopController::depthPoseCallback(
+        const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg)
     {
-        if (!std::isfinite(msg->depth))
+        if (!std::isfinite(msg->pose.pose.position.z))
         {
             return;
         }
-        latest_pressure_ = msg;
-        have_pressure_ = true;
-        last_pressure_time_ = this->now();
+        latest_depth_pose_ = msg;
+        have_depth_pose_ = true;
+        last_depth_pose_time_ = this->now();
     }
 
 
@@ -191,18 +205,6 @@ namespace steelhead_controls
     {
         rclcpp::Time now = this->now();
         int good_beams = static_cast<int>(msg->num_good_beams);
-        std::string source_frame =
-            msg->header.frame_id.empty() ? DEFAULT_DVL_FRAME : msg->header.frame_id;
-
-        if (msg->beam_velocities_valid && good_beams >= min_good_beams_ &&
-            std::isfinite(msg->velocity.x) && std::isfinite(msg->velocity.y) &&
-            std::isfinite(msg->velocity.z))
-        {
-            tf2::Vector3 vel_dvl(msg->velocity.x, msg->velocity.y, msg->velocity.z);
-            dvl_vel_body_ = transformVectorToBase(vel_dvl, source_frame, true);
-            have_dvl_vel_ = true;
-            last_dvl_vel_time_ = now;
-        }
 
         if (msg->beam_ranges_valid && good_beams >= min_good_beams_ &&
             std::isfinite(msg->altitude) && msg->altitude > 0.0)
@@ -280,21 +282,7 @@ namespace steelhead_controls
         steelhead_interfaces::srv::SetAssistMode::Response::SharedPtr response)
     {
         rclcpp::Time now = this->now();
-        bool ukf_fresh = have_odom_ && isFresh(now, last_odom_time_, sensor_timeout_sec_);
-        bool imu_fresh = have_imu_ && isFresh(now, last_imu_time_, sensor_timeout_sec_);
-        bool pressure_fresh =
-            have_pressure_ && isFresh(now, last_pressure_time_, sensor_timeout_sec_);
-        bool dvl_vel_fresh =
-            have_dvl_vel_ && isFresh(now, last_dvl_vel_time_, dvl_timeout_sec_);
-        bool dvl_alt_fresh =
-            have_dvl_alt_ && isFresh(now, last_dvl_alt_time_, dvl_timeout_sec_);
-
-        tf2::Quaternion q_current;
-        bool imu_valid = getCurrentOrientation(ukf_fresh, imu_fresh, q_current);
-        double current_depth = 0.0;
-        bool depth_valid =
-            getCurrentDepth(pressure_fresh, ukf_fresh, imu_valid, q_current, current_depth);
-        bool dvl_valid = dvl_vel_fresh || dvl_alt_fresh;
+        SensorSnapshot sensors = sampleSensors(now);
 
         if (request->vertical_mode != steelhead_interfaces::srv::SetAssistMode::Request::VERTICAL_UNCHANGED)
         {
@@ -302,23 +290,24 @@ namespace steelhead_controls
             {
                 response->success = false;
                 response->message = "Invalid vertical_mode requested.";
-                response->state = buildAssistState(now, dvl_valid, imu_valid, depth_valid);
+                response->state = buildAssistState(
+                    now, sensors.dvl_valid, sensors.imu_valid, sensors.depth_valid);
                 return;
             }
 
             if (request->vertical_mode == steelhead_interfaces::srv::SetAssistMode::Request::VERTICAL_ALTITUDE_LOCK &&
-                !dvl_alt_fresh)
+                !sensors.dvl_alt_fresh)
             {
                 response->success = false;
                 response->message = "Cannot enable altitude lock: DVL altitude is not valid.";
-                response->state = buildAssistState(now, dvl_valid, imu_valid, depth_valid);
+                response->state = buildAssistState(
+                    now, sensors.dvl_valid, sensors.imu_valid, sensors.depth_valid);
                 return;
             }
 
             if (request->vertical_mode != vertical_mode_)
             {
                 vertical_mode_ = request->vertical_mode;
-                pending_reset_ = true;
                 if (vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_DEPTH_LOCK)
                 {
                     depth_latched_ = false;
@@ -334,20 +323,17 @@ namespace steelhead_controls
         {
             heading_lock_ = request->heading_lock;
             heading_latched_ = false;
-            pending_reset_ = true;
         }
 
         if (request->set_position_hold && request->position_hold != position_hold_)
         {
             position_hold_ = request->position_hold;
             pos_latched_ = false;
-            pending_reset_ = true;
         }
 
         if (request->set_velocity_assist && request->velocity_assist != velocity_assist_)
         {
             velocity_assist_ = request->velocity_assist;
-            pending_reset_ = true;
         }
 
         if (request->set_target_depth)
@@ -355,13 +341,11 @@ namespace steelhead_controls
             target_depth_ = std::clamp(
                 static_cast<double>(request->target_depth), min_depth_, max_depth_);
             depth_latched_ = true;
-            pending_reset_ = true;
         }
-        else if (request->latch_current_depth && depth_valid)
+        else if (request->latch_current_depth && sensors.depth_valid)
         {
-            target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
+            target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
             depth_latched_ = true;
-            pending_reset_ = true;
         }
 
         if (request->set_target_altitude)
@@ -369,37 +353,34 @@ namespace steelhead_controls
             target_altitude_ = std::clamp(
                 static_cast<double>(request->target_altitude), min_altitude_, max_altitude_);
             alt_latched_ = true;
-            pending_reset_ = true;
         }
-        else if (request->latch_current_altitude && dvl_alt_fresh)
+        else if (request->latch_current_altitude && sensors.dvl_alt_fresh)
         {
             target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
             alt_latched_ = true;
-            pending_reset_ = true;
         }
 
-        if (request->latch_current_heading && imu_valid)
+        if (request->latch_current_heading && sensors.imu_valid)
         {
             double roll = 0.0;
             double pitch = 0.0;
             double yaw = 0.0;
-            tf2::Matrix3x3(q_current).getRPY(roll, pitch, yaw);
+            tf2::Matrix3x3(sensors.q_current).getRPY(roll, pitch, yaw);
             target_yaw_ = yaw;
             heading_latched_ = true;
-            pending_reset_ = true;
         }
 
-        if (request->latch_current_position && ukf_fresh)
+        if (request->latch_current_position && sensors.ukf_fresh)
         {
             target_x_ = latest_odom_->pose.pose.position.x;
             target_y_ = latest_odom_->pose.pose.position.y;
             pos_latched_ = true;
-            pending_reset_ = true;
         }
 
         response->success = true;
         response->message = "Assist mode updated.";
-        response->state = buildAssistState(now, dvl_valid, imu_valid, depth_valid);
+        response->state = buildAssistState(
+            now, sensors.dvl_valid, sensors.imu_valid, sensors.depth_valid);
         state_pub_->publish(response->state);
         last_state_pub_time_ = now;
     }
@@ -431,202 +412,240 @@ namespace steelhead_controls
         dt = std::min(dt, 0.25);
         last_loop_time_ = now;
 
-        bool ukf_fresh = have_odom_ && isFresh(now, last_odom_time_, sensor_timeout_sec_);
-        bool imu_fresh = have_imu_ && isFresh(now, last_imu_time_, sensor_timeout_sec_);
-        bool pressure_fresh =
-            have_pressure_ && isFresh(now, last_pressure_time_, sensor_timeout_sec_);
-        bool dvl_vel_fresh =
+        SensorSnapshot sensors = sampleSensors(now);
+        bool state_changed = false;
+
+        if (active_control_mode_ == steelhead_interfaces::msg::ControlMode::ASSISTED)
+        {
+            geometry_msgs::msg::Twist cmd;
+            if (have_cmd_ && isFresh(now, last_cmd_time_, cmd_timeout_sec_))
+            {
+                cmd = latest_cmd_;
+            }
+
+            Setpoint sp;
+            sp.header.stamp = now;
+            sp.header.frame_id = base_frame_;
+            sp.velocity_measured.x = sensors.vel_x;
+            sp.velocity_measured.y = sensors.vel_y;
+            sp.velocity_measured.z = sensors.vel_z;
+            sp.velocity_measured_valid = sensors.vel_valid;
+            sp.pose_error.orientation.w = 1.0;
+
+            populateAttitudeSetpoint(sensors, cmd, dt, sp);
+            state_changed = populateVerticalSetpoint(sensors, cmd, dt, sp);
+            populateHorizontalSetpoint(sensors, cmd, sp);
+
+            sp.reset_integrators = pending_reset_;
+            pending_reset_ = false;
+            setpoint_pub_->publish(sp);
+        }
+
+        if (state_changed || (now - last_state_pub_time_).seconds() >= STATE_PUBLISH_PERIOD_SEC)
+        {
+            state_pub_->publish(buildAssistState(
+                now, sensors.dvl_valid, sensors.imu_valid, sensors.depth_valid));
+            last_state_pub_time_ = now;
+        }
+    }
+
+
+    AssistedTeleopController::SensorSnapshot AssistedTeleopController::sampleSensors(
+        const rclcpp::Time & now) const
+    {
+        SensorSnapshot s;
+        s.ukf_fresh = have_odom_ && isFresh(now, last_odom_time_, sensor_timeout_sec_);
+        s.imu_fresh = have_imu_ && isFresh(now, last_imu_time_, sensor_timeout_sec_);
+        s.depth_pose_fresh =
+            have_depth_pose_ && isFresh(now, last_depth_pose_time_, sensor_timeout_sec_);
+        s.dvl_vel_fresh =
             have_dvl_vel_ && isFresh(now, last_dvl_vel_time_, dvl_timeout_sec_);
-        bool dvl_alt_fresh =
+        s.dvl_alt_fresh =
             have_dvl_alt_ && isFresh(now, last_dvl_alt_time_, dvl_timeout_sec_);
-        bool dvl_valid = dvl_vel_fresh || dvl_alt_fresh;
+        s.dvl_valid = s.dvl_vel_fresh || s.dvl_alt_fresh;
 
-        tf2::Quaternion q_current;
-        bool imu_valid = getCurrentOrientation(ukf_fresh, imu_fresh, q_current);
+        s.imu_valid = getCurrentOrientation(s.ukf_fresh, s.imu_fresh, s.q_current);
+        s.depth_valid = getCurrentDepth(s.depth_pose_fresh, s.ukf_fresh, s.current_depth);
 
-        double current_depth = 0.0;
-        bool depth_valid =
-            getCurrentDepth(pressure_fresh, ukf_fresh, imu_valid, q_current, current_depth);
-
-        bool vel_valid = false;
-        double vel_x = 0.0;
-        double vel_y = 0.0;
-        double vel_z = 0.0;
-        if (dvl_vel_fresh)
+        if (s.dvl_vel_fresh)
         {
-            vel_valid = true;
-            if (ukf_fresh)
+            s.vel_valid = true;
+            if (s.ukf_fresh)
             {
-                vel_x = latest_odom_->twist.twist.linear.x;
-                vel_y = latest_odom_->twist.twist.linear.y;
-                vel_z = latest_odom_->twist.twist.linear.z;
+                s.vel_x = latest_odom_->twist.twist.linear.x;
+                s.vel_y = latest_odom_->twist.twist.linear.y;
+                s.vel_z = latest_odom_->twist.twist.linear.z;
             }
             else
             {
-                vel_x = dvl_vel_body_.x();
-                vel_y = dvl_vel_body_.y();
-                vel_z = dvl_vel_body_.z();
+                s.vel_x = dvl_vel_body_.x();
+                s.vel_y = dvl_vel_body_.y();
+                s.vel_z = dvl_vel_body_.z();
             }
         }
-        else if (use_ukf_velocity_fallback_ && ukf_fresh)
+        else if (use_ukf_velocity_fallback_ && s.ukf_fresh)
         {
-            vel_valid = true;
-            vel_x = latest_odom_->twist.twist.linear.x;
-            vel_y = latest_odom_->twist.twist.linear.y;
-            vel_z = latest_odom_->twist.twist.linear.z;
+            s.vel_valid = true;
+            s.vel_x = latest_odom_->twist.twist.linear.x;
+            s.vel_y = latest_odom_->twist.twist.linear.y;
+            s.vel_z = latest_odom_->twist.twist.linear.z;
         }
 
-        geometry_msgs::msg::Twist cmd;
-        if (have_cmd_ && isFresh(now, last_cmd_time_, cmd_timeout_sec_))
-        {
-            cmd = latest_cmd_;
-        }
+        return s;
+    }
 
-        Setpoint sp;
-        sp.header.stamp = now;
-        sp.header.frame_id = base_frame_;
-        sp.velocity_measured.x = vel_x;
-        sp.velocity_measured.y = vel_y;
-        sp.velocity_measured.z = vel_z;
-        sp.velocity_measured_valid = vel_valid;
-        sp.pose_error.orientation.w = 1.0;
 
-        // Attitude & Heading
-        if (imu_valid)
-        {
-            double roll = 0.0;
-            double pitch = 0.0;
-            double yaw = 0.0;
-            tf2::Matrix3x3(q_current).getRPY(roll, pitch, yaw);
+    void AssistedTeleopController::populateAttitudeSetpoint(
+        const SensorSnapshot & sensors,
+        const geometry_msgs::msg::Twist & cmd,
+        double dt,
+        steelhead_interfaces::msg::ControlSetpoint & sp)
+    {
+        using Setpoint = steelhead_interfaces::msg::ControlSetpoint;
 
-            // Compute body-frame leveling error independently of yaw error so large
-            // heading errors (e.g. 90/180 deg) do not invert roll/pitch torque signs.
-            tf2::Quaternion q_level;
-            q_level.setRPY(0.0, 0.0, yaw);
-            tf2::Quaternion q_level_err = (q_current.inverse() * q_level).normalized();
-            if (q_level_err.w() < 0.0)
-            {
-                q_level_err.setValue(
-                    -q_level_err.x(), -q_level_err.y(), -q_level_err.z(), -q_level_err.w());
-            }
-
-            double err_roll = 0.0;
-            double err_pitch = 0.0;
-            double unused_yaw = 0.0;
-            tf2::Matrix3x3(q_level_err).getRPY(err_roll, err_pitch, unused_yaw);
-
-            double err_yaw = 0.0;
-            if (heading_lock_)
-            {
-                if (!heading_latched_)
-                {
-                    target_yaw_ = yaw;
-                    heading_latched_ = true;
-                }
-                if (std::fabs(cmd.angular.z) > stick_deadband_)
-                {
-                    target_yaw_ = normalizeAngle(target_yaw_ + cmd.angular.z * dt);
-                }
-                err_yaw = normalizeAngle(target_yaw_ - yaw);
-                sp.yaw_mode = Setpoint::MODE_POSITION;
-                sp.feedforward.torque.z = 0.0;
-            }
-            else
-            {
-                target_yaw_ = yaw;
-                heading_latched_ = true;
-                sp.yaw_mode = Setpoint::MODE_DIRECT;
-                sp.feedforward.torque.z = yaw_ff_ * cmd.angular.z;
-            }
-
-            tf2::Quaternion q_err;
-            q_err.setRPY(err_roll, err_pitch, err_yaw);
-            q_err.normalize();
-            sp.pose_error.orientation.x = q_err.x();
-            sp.pose_error.orientation.y = q_err.y();
-            sp.pose_error.orientation.z = q_err.z();
-            sp.pose_error.orientation.w = q_err.w();
-            sp.stabilize_roll_pitch = true;
-        }
-        else
+        if (!sensors.imu_valid)
         {
             sp.stabilize_roll_pitch = false;
             sp.yaw_mode = Setpoint::MODE_DIRECT;
             sp.feedforward.torque.z = yaw_ff_ * cmd.angular.z;
+            return;
         }
 
-        // Automatic DVL altitude dropout fallback
+        double roll = 0.0;
+        double pitch = 0.0;
+        double yaw = 0.0;
+        tf2::Matrix3x3(sensors.q_current).getRPY(roll, pitch, yaw);
+
+        // Compute body-frame leveling error independently of yaw error so large
+        // heading errors (e.g. 90/180 deg) do not invert roll/pitch torque signs.
+        tf2::Quaternion q_level;
+        q_level.setRPY(0.0, 0.0, yaw);
+        tf2::Quaternion q_level_err = (sensors.q_current.inverse() * q_level).normalized();
+        if (q_level_err.w() < 0.0)
+        {
+            q_level_err.setValue(
+                -q_level_err.x(), -q_level_err.y(), -q_level_err.z(), -q_level_err.w());
+        }
+
+        double err_roll = 0.0;
+        double err_pitch = 0.0;
+        double unused_yaw = 0.0;
+        tf2::Matrix3x3(q_level_err).getRPY(err_roll, err_pitch, unused_yaw);
+
+        double err_yaw = 0.0;
+        if (heading_lock_)
+        {
+            if (!heading_latched_)
+            {
+                target_yaw_ = yaw;
+                heading_latched_ = true;
+            }
+            if (std::fabs(cmd.angular.z) > stick_deadband_)
+            {
+                target_yaw_ = normalizeAngle(target_yaw_ + cmd.angular.z * dt);
+            }
+            err_yaw = normalizeAngle(target_yaw_ - yaw);
+            sp.yaw_mode = Setpoint::MODE_POSITION;
+            sp.feedforward.torque.z = 0.0;
+        }
+        else
+        {
+            target_yaw_ = yaw;
+            heading_latched_ = true;
+            sp.yaw_mode = Setpoint::MODE_DIRECT;
+            sp.feedforward.torque.z = yaw_ff_ * cmd.angular.z;
+        }
+
+        tf2::Quaternion q_err;
+        q_err.setRPY(err_roll, err_pitch, err_yaw);
+        q_err.normalize();
+        sp.pose_error.orientation.x = q_err.x();
+        sp.pose_error.orientation.y = q_err.y();
+        sp.pose_error.orientation.z = q_err.z();
+        sp.pose_error.orientation.w = q_err.w();
+        sp.stabilize_roll_pitch = true;
+    }
+
+
+    bool AssistedTeleopController::populateVerticalSetpoint(
+        const SensorSnapshot & sensors,
+        const geometry_msgs::msg::Twist & cmd,
+        double dt,
+        steelhead_interfaces::msg::ControlSetpoint & sp)
+    {
+        using Setpoint = steelhead_interfaces::msg::ControlSetpoint;
+
         bool state_changed = false;
         if (vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_ALTITUDE_LOCK &&
-            !dvl_alt_fresh)
+            !sensors.dvl_alt_fresh)
         {
             RCLCPP_WARN_THROTTLE(
                 this->get_logger(), *this->get_clock(), 2000,
                 "DVL altitude lock lost; falling back from altitude lock.");
-            if (depth_valid)
+            if (sensors.depth_valid)
             {
                 vertical_mode_ = steelhead_interfaces::msg::AssistState::VERTICAL_DEPTH_LOCK;
-                target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
+                target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
                 depth_latched_ = true;
             }
             else
             {
                 vertical_mode_ = steelhead_interfaces::msg::AssistState::VERTICAL_MANUAL;
             }
-            pending_reset_ = true;
             state_changed = true;
         }
 
-        // Vertical axis (Heave)
         if (vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_DEPTH_LOCK &&
-            depth_valid)
+            sensors.depth_valid)
         {
             if (!depth_latched_)
             {
-                target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
+                target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
                 depth_latched_ = true;
             }
+            double prev_depth = target_depth_;
             if (std::fabs(cmd.linear.z) > stick_deadband_)
             {
                 target_depth_ = std::clamp(
                     target_depth_ - cmd.linear.z * dt, min_depth_, max_depth_);
             }
-            sp.pose_error.position.z = current_depth - target_depth_;
-            sp.velocity_target.linear.z = cmd.linear.z;
+            sp.pose_error.position.z = sensors.current_depth - target_depth_;
+            sp.velocity_target.linear.z = -(target_depth_ - prev_depth) / dt;
             sp.feedforward.force.z = buoyancy_ff_;
-            sp.z_mode = vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
+            sp.z_mode = sensors.vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else if (
             vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_ALTITUDE_LOCK &&
-            dvl_alt_fresh)
+            sensors.dvl_alt_fresh)
         {
             if (!alt_latched_)
             {
                 target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
                 alt_latched_ = true;
             }
+            double prev_alt = target_altitude_;
             if (std::fabs(cmd.linear.z) > stick_deadband_)
             {
                 target_altitude_ = std::clamp(
                     target_altitude_ + cmd.linear.z * dt, min_altitude_, max_altitude_);
             }
             sp.pose_error.position.z = target_altitude_ - current_altitude_;
-            sp.velocity_target.linear.z = cmd.linear.z;
+            sp.velocity_target.linear.z = (target_altitude_ - prev_alt) / dt;
             sp.feedforward.force.z = buoyancy_ff_;
-            sp.z_mode = vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
+            sp.z_mode = sensors.vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else
         {
-            if (depth_valid)
+            if (sensors.depth_valid)
             {
-                target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
+                target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
             }
-            if (dvl_alt_fresh)
+            if (sensors.dvl_alt_fresh)
             {
                 target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
             }
             sp.velocity_target.linear.z = cmd.linear.z;
-            if (velocity_assist_ && vel_valid)
+            if (velocity_assist_ && sensors.vel_valid)
             {
                 sp.z_mode = Setpoint::MODE_VELOCITY;
                 sp.feedforward.force.z = buoyancy_ff_;
@@ -638,14 +657,37 @@ namespace steelhead_controls
             }
         }
 
-        // Horizontal axes (Surge X & Sway Y)
+        return state_changed;
+    }
+
+
+    void AssistedTeleopController::populateHorizontalSetpoint(
+        const SensorSnapshot & sensors,
+        const geometry_msgs::msg::Twist & cmd,
+        steelhead_interfaces::msg::ControlSetpoint & sp)
+    {
+        using Setpoint = steelhead_interfaces::msg::ControlSetpoint;
+
         bool xy_active = std::hypot(cmd.linear.x, cmd.linear.y) > stick_deadband_;
-        if (position_hold_ && !xy_active && ukf_fresh && vel_valid)
+        if (xy_active)
+        {
+            pos_latched_ = false;
+        }
+
+        if (position_hold_ && !xy_active && sensors.ukf_fresh && sensors.vel_valid)
         {
             double odom_x = latest_odom_->pose.pose.position.x;
             double odom_y = latest_odom_->pose.pose.position.y;
-            if (!pos_latched_ || was_xy_active_)
+            if (!pos_latched_)
             {
+                if (std::hypot(sensors.vel_x, sensors.vel_y) > pos_hold_settle_speed_)
+                {
+                    sp.velocity_target.linear.x = 0.0;
+                    sp.velocity_target.linear.y = 0.0;
+                    sp.x_mode = Setpoint::MODE_VELOCITY;
+                    sp.y_mode = Setpoint::MODE_VELOCITY;
+                    return;
+                }
                 target_x_ = odom_x;
                 target_y_ = odom_y;
                 pos_latched_ = true;
@@ -653,7 +695,7 @@ namespace steelhead_controls
 
             tf2::Vector3 err_world(target_x_ - odom_x, target_y_ - odom_y, 0.0);
             tf2::Vector3 err_body =
-                imu_valid ? tf2::quatRotate(q_current.inverse(), err_world) : err_world;
+                sensors.imu_valid ? tf2::quatRotate(sensors.q_current.inverse(), err_world) : err_world;
             sp.pose_error.position.x = err_body.x();
             sp.pose_error.position.y = err_body.y();
             sp.velocity_target.linear.x = 0.0;
@@ -661,14 +703,8 @@ namespace steelhead_controls
             sp.x_mode = Setpoint::MODE_CASCADED;
             sp.y_mode = Setpoint::MODE_CASCADED;
         }
-        else if (velocity_assist_ && vel_valid)
+        else if (velocity_assist_ && sensors.vel_valid)
         {
-            if (ukf_fresh)
-            {
-                target_x_ = latest_odom_->pose.pose.position.x;
-                target_y_ = latest_odom_->pose.pose.position.y;
-                pos_latched_ = true;
-            }
             sp.velocity_target.linear.x = cmd.linear.x;
             sp.velocity_target.linear.y = cmd.linear.y;
             sp.x_mode = Setpoint::MODE_VELOCITY;
@@ -681,27 +717,6 @@ namespace steelhead_controls
             sp.x_mode = Setpoint::MODE_DIRECT;
             sp.y_mode = Setpoint::MODE_DIRECT;
         }
-        was_xy_active_ = xy_active;
-
-        sp.reset_integrators = pending_reset_;
-        pending_reset_ = false;
-        setpoint_pub_->publish(sp);
-
-        if (state_changed || (now - last_state_pub_time_).seconds() >= STATE_PUBLISH_PERIOD_SEC)
-        {
-            publishAssistState(now, dvl_valid, imu_valid, depth_valid);
-            last_state_pub_time_ = now;
-        }
-    }
-
-
-    void AssistedTeleopController::publishAssistState(
-        const rclcpp::Time & stamp,
-        bool dvl_valid,
-        bool imu_valid,
-        bool depth_valid)
-    {
-        state_pub_->publish(buildAssistState(stamp, dvl_valid, imu_valid, depth_valid));
     }
 
 
@@ -777,33 +792,52 @@ namespace steelhead_controls
             q_sensor.normalize();
             q_out = q_sensor;
 
-            std::string imu_tf_err;
             if (!latest_imu_->header.frame_id.empty() &&
-                latest_imu_->header.frame_id != base_frame_ &&
-                tf_buffer_->canTransform(
-                    base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero, &imu_tf_err))
+                latest_imu_->header.frame_id != base_frame_)
             {
-                try
+                bool have_rot =
+                    has_cached_imu_rot_ && cached_imu_frame_ == latest_imu_->header.frame_id;
+                if (!have_rot)
                 {
-                    auto tf = tf_buffer_->lookupTransform(
-                        base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero);
-                    tf2::Quaternion q_base_sensor(
-                        tf.transform.rotation.x,
-                        tf.transform.rotation.y,
-                        tf.transform.rotation.z,
-                        tf.transform.rotation.w);
-                    if (q_base_sensor.length2() > 1e-12)
+                    std::string imu_tf_err;
+                    if (tf_buffer_->canTransform(
+                            base_frame_,
+                            latest_imu_->header.frame_id,
+                            tf2::TimePointZero,
+                            &imu_tf_err))
                     {
-                        q_out = (q_sensor * q_base_sensor.normalized().inverse()).normalized();
+                        try
+                        {
+                            auto tf = tf_buffer_->lookupTransform(
+                                base_frame_, latest_imu_->header.frame_id, tf2::TimePointZero);
+                            tf2::Quaternion q_base_sensor(
+                                tf.transform.rotation.x,
+                                tf.transform.rotation.y,
+                                tf.transform.rotation.z,
+                                tf.transform.rotation.w);
+                            if (q_base_sensor.length2() > 1e-12)
+                            {
+                                cached_imu_base_to_sensor_inv_ =
+                                    q_base_sensor.normalized().inverse();
+                                cached_imu_frame_ = latest_imu_->header.frame_id;
+                                has_cached_imu_rot_ = true;
+                                have_rot = true;
+                            }
+                        }
+                        catch (const tf2::TransformException & ex)
+                        {
+                            RCLCPP_WARN_ONCE(
+                                this->get_logger(),
+                                "Could not transform IMU orientation to %s: %s",
+                                base_frame_.c_str(),
+                                ex.what());
+                        }
                     }
                 }
-                catch (const tf2::TransformException & ex)
+
+                if (have_rot)
                 {
-                    RCLCPP_WARN_ONCE(
-                        this->get_logger(),
-                        "Could not transform IMU orientation to %s: %s",
-                        base_frame_.c_str(),
-                        ex.what());
+                    q_out = (q_sensor * cached_imu_base_to_sensor_inv_).normalized();
                 }
             }
             return true;
@@ -814,44 +848,13 @@ namespace steelhead_controls
 
 
     bool AssistedTeleopController::getCurrentDepth(
-        bool pressure_fresh,
+        bool depth_pose_fresh,
         bool ukf_fresh,
-        bool have_orientation,
-        const tf2::Quaternion & q_current,
         double & depth_out) const
     {
-        if (pressure_fresh && latest_pressure_)
+        if (depth_pose_fresh && latest_depth_pose_)
         {
-            depth_out = static_cast<double>(latest_pressure_->depth);
-            std::string depth_tf_err;
-            if (have_orientation &&
-                !latest_pressure_->header.frame_id.empty() &&
-                latest_pressure_->header.frame_id != base_frame_ &&
-                tf_buffer_->canTransform(
-                    base_frame_,
-                    latest_pressure_->header.frame_id,
-                    tf2::TimePointZero,
-                    &depth_tf_err))
-            {
-                try
-                {
-                    auto tf = tf_buffer_->lookupTransform(
-                        base_frame_, latest_pressure_->header.frame_id, tf2::TimePointZero);
-                    tf2::Vector3 sensor_offset_base(
-                        tf.transform.translation.x,
-                        tf.transform.translation.y,
-                        tf.transform.translation.z);
-                    tf2::Vector3 sensor_offset_world = tf2::quatRotate(q_current, sensor_offset_base);
-                    depth_out += sensor_offset_world.z();
-                }
-                catch (const tf2::TransformException & ex)
-                {
-                    RCLCPP_WARN_ONCE(
-                        this->get_logger(),
-                        "Could not transform depth sensor offset: %s",
-                        ex.what());
-                }
-            }
+            depth_out = -latest_depth_pose_->pose.pose.position.z;
             return std::isfinite(depth_out);
         }
 
@@ -875,6 +878,11 @@ namespace steelhead_controls
             return vec_in;
         }
 
+        if (has_cached_dvl_rot_ && cached_dvl_frame_ == source_frame)
+        {
+            return tf2::quatRotate(cached_dvl_to_base_rot_, vec_in);
+        }
+
         std::string tf_err;
         if (tf_buffer_->canTransform(base_frame_, source_frame, tf2::TimePointZero, &tf_err))
         {
@@ -889,7 +897,10 @@ namespace steelhead_controls
                     tf.transform.rotation.w);
                 if (q.length2() > 1e-12)
                 {
-                    return tf2::quatRotate(q.normalized(), vec_in);
+                    cached_dvl_to_base_rot_ = q.normalized();
+                    cached_dvl_frame_ = source_frame;
+                    has_cached_dvl_rot_ = true;
+                    return tf2::quatRotate(cached_dvl_to_base_rot_, vec_in);
                 }
             }
             catch (const tf2::TransformException & ex)
@@ -924,41 +935,31 @@ namespace steelhead_controls
         alt_latched_ = false;
         heading_latched_ = false;
         pos_latched_ = false;
-        was_xy_active_ = false;
 
-        bool ukf_fresh = have_odom_ && isFresh(now, last_odom_time_, sensor_timeout_sec_);
-        bool imu_fresh = have_imu_ && isFresh(now, last_imu_time_, sensor_timeout_sec_);
-        bool pressure_fresh =
-            have_pressure_ && isFresh(now, last_pressure_time_, sensor_timeout_sec_);
-        bool dvl_alt_fresh =
-            have_dvl_alt_ && isFresh(now, last_dvl_alt_time_, dvl_timeout_sec_);
-
-        tf2::Quaternion q_current;
-        bool imu_valid = getCurrentOrientation(ukf_fresh, imu_fresh, q_current);
-        if (imu_valid)
+        SensorSnapshot sensors = sampleSensors(now);
+        if (sensors.imu_valid)
         {
             double roll = 0.0;
             double pitch = 0.0;
             double yaw = 0.0;
-            tf2::Matrix3x3(q_current).getRPY(roll, pitch, yaw);
+            tf2::Matrix3x3(sensors.q_current).getRPY(roll, pitch, yaw);
             target_yaw_ = yaw;
             heading_latched_ = true;
         }
 
-        double current_depth = 0.0;
-        if (getCurrentDepth(pressure_fresh, ukf_fresh, imu_valid, q_current, current_depth))
+        if (sensors.depth_valid)
         {
-            target_depth_ = std::clamp(current_depth, min_depth_, max_depth_);
+            target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
             depth_latched_ = true;
         }
 
-        if (dvl_alt_fresh)
+        if (sensors.dvl_alt_fresh)
         {
             target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
             alt_latched_ = true;
         }
 
-        if (ukf_fresh && latest_odom_)
+        if (sensors.ukf_fresh && latest_odom_)
         {
             target_x_ = latest_odom_->pose.pose.position.x;
             target_y_ = latest_odom_->pose.pose.position.y;

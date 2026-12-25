@@ -40,8 +40,6 @@ namespace steelhead_controls
       initial_mode = steelhead_interfaces::msg::ControlMode::AUTO;
     }
     active_mode_ = static_cast<uint8_t>(initial_mode);
-    auto_setpoint_timeout_sec_ =
-      this->declare_parameter<double>("auto_setpoint_timeout_sec", 0.5);
 
     auto control_loop_time = 5ms;
     control_loop_timer_ = create_wall_timer(
@@ -58,12 +56,6 @@ namespace steelhead_controls
         "/steelhead/controls/assisted/setpoint",
         10,
         std::bind(&PidController::assisted_setpoint_update, this, _1));
-
-    auto_setpoint_sub_ =
-      create_subscription<steelhead_interfaces::msg::ControlSetpoint>(
-        "/steelhead/controls/auto/setpoint",
-        10,
-        std::bind(&PidController::auto_setpoint_update, this, _1));
 
     auto mode_qos = rclcpp::QoS(1).reliable().transient_local();
     active_mode_sub_ =
@@ -166,15 +158,6 @@ namespace steelhead_controls
     has_new_assisted_setpoint_ = true;
   }
 
-  void PidController::auto_setpoint_update(
-    const steelhead_interfaces::msg::ControlSetpoint::SharedPtr msg)
-  {
-    auto_setpoint_ = msg;
-    has_new_auto_setpoint_ = true;
-    has_auto_setpoint_ = true;
-    last_auto_setpoint_time_ = this->now();
-  }
-
   void PidController::active_mode_update(
     const steelhead_interfaces::msg::ControlMode::SharedPtr msg)
   {
@@ -188,7 +171,6 @@ namespace steelhead_controls
       resetAllPids();
       has_new_pose_ = false;
       has_new_assisted_setpoint_ = false;
-      has_new_auto_setpoint_ = false;
       has_last_pose_time_ = false;
     }
   }
@@ -226,28 +208,12 @@ namespace steelhead_controls
     }
     else if (active_mode_ == steelhead_interfaces::msg::ControlMode::AUTO)
     {
-      bool auto_sp_fresh = has_auto_setpoint_ && auto_setpoint_ &&
-        last_auto_setpoint_time_.nanoseconds() != 0 &&
-        (now - last_auto_setpoint_time_).seconds() <= auto_setpoint_timeout_sec_;
-      if (auto_sp_fresh)
+      if (!cur_pose || !has_new_pose_)
       {
-        if (!has_new_auto_setpoint_)
-        {
-          return;
-        }
-        has_new_auto_setpoint_ = false;
-        active_setpoint = auto_setpoint_;
-        use_setpoint = true;
+        return;
       }
-      else
-      {
-        if (!cur_pose || !has_new_pose_)
-        {
-          return;
-        }
-        has_new_pose_ = false;
-        use_pose = true;
-      }
+      has_new_pose_ = false;
+      use_pose = true;
     }
     else
     {

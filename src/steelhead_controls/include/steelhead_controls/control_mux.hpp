@@ -98,8 +98,6 @@ namespace steelhead_controls
 
             rclcpp::Subscription<steelhead_interfaces::msg::ControlMode>::SharedPtr mode_sub_;
             rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr manual_sub_;
-            rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr assisted_sub_;
-            rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr auto_sub_;
             rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr pid_sub_;
 
             rclcpp::TimerBase::SharedPtr watchdog_timer_;

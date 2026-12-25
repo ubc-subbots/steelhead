@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 
+#include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "geometry_msgs/msg/twist_with_covariance_stamped.hpp"
 #include "marine_acoustic_msgs/msg/dvl.hpp"
@@ -22,7 +23,6 @@
 #include "steelhead_interfaces/msg/assist_state.hpp"
 #include "steelhead_interfaces/msg/control_mode.hpp"
 #include "steelhead_interfaces/msg/control_setpoint.hpp"
-#include "steelhead_interfaces/msg/pressure_sensor.hpp"
 #include "steelhead_interfaces/srv/set_assist_mode.hpp"
 
 
@@ -32,9 +32,9 @@ namespace steelhead_controls
 
     /** Generates ControlSetpoint commands for assisted teleoperation.
      *
-     * Manages depth lock (MS5837 pressure sensor), altitude lock (Water Linked DVL
-     * with automatic dropout fallback), heading lock (IMU), velocity assist (DVL
-     * bottom-track rotated FRD->FLU), and XY station-keeping. Publishes setpoints
+     * Manages depth lock (from depth_pose_publisher), altitude lock (Water Linked DVL
+     * with automatic dropout fallback), heading lock (IMU), velocity assist (from
+     * covariance-filtered DVL twist), and XY station-keeping. Publishes setpoints
      * to controls/assisted/setpoint so the unified pid_controller owns all PID loops.
      */
     class AssistedTeleopController : public rclcpp::Node
@@ -53,6 +53,25 @@ namespace steelhead_controls
         private:
 
 
+            struct SensorSnapshot
+            {
+                bool ukf_fresh = false;
+                bool imu_fresh = false;
+                bool depth_pose_fresh = false;
+                bool dvl_vel_fresh = false;
+                bool dvl_alt_fresh = false;
+                bool dvl_valid = false;
+                bool imu_valid = false;
+                bool depth_valid = false;
+                bool vel_valid = false;
+                tf2::Quaternion q_current;
+                double current_depth = 0.0;
+                double vel_x = 0.0;
+                double vel_y = 0.0;
+                double vel_z = 0.0;
+            };
+
+
             void loadParameters();
 
 
@@ -62,7 +81,8 @@ namespace steelhead_controls
             void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
 
 
-            void pressureCallback(const steelhead_interfaces::msg::PressureSensor::SharedPtr msg);
+            void depthPoseCallback(
+                const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg);
 
 
             void dvlReportCallback(const marine_acoustic_msgs::msg::Dvl::SharedPtr msg);
@@ -87,11 +107,27 @@ namespace steelhead_controls
             void controlLoop();
 
 
-            void publishAssistState(
-                const rclcpp::Time & stamp,
-                bool dvl_valid,
-                bool imu_valid,
-                bool depth_valid);
+            SensorSnapshot sampleSensors(const rclcpp::Time & now) const;
+
+
+            void populateAttitudeSetpoint(
+                const SensorSnapshot & sensors,
+                const geometry_msgs::msg::Twist & cmd,
+                double dt,
+                steelhead_interfaces::msg::ControlSetpoint & sp);
+
+
+            bool populateVerticalSetpoint(
+                const SensorSnapshot & sensors,
+                const geometry_msgs::msg::Twist & cmd,
+                double dt,
+                steelhead_interfaces::msg::ControlSetpoint & sp);
+
+
+            void populateHorizontalSetpoint(
+                const SensorSnapshot & sensors,
+                const geometry_msgs::msg::Twist & cmd,
+                steelhead_interfaces::msg::ControlSetpoint & sp);
 
 
             steelhead_interfaces::msg::AssistState buildAssistState(
@@ -114,10 +150,8 @@ namespace steelhead_controls
 
 
             bool getCurrentDepth(
-                bool pressure_fresh,
+                bool depth_pose_fresh,
                 bool ukf_fresh,
-                bool have_orientation,
-                const tf2::Quaternion & q_current,
                 double & depth_out) const;
 
 
@@ -145,6 +179,7 @@ namespace steelhead_controls
             int min_good_beams_;
             bool use_ukf_velocity_fallback_;
             double stick_deadband_;
+            double pos_hold_settle_speed_;
 
             double min_depth_;
             double max_depth_;
@@ -174,11 +209,10 @@ namespace steelhead_controls
             bool alt_latched_;
             bool heading_latched_;
             bool pos_latched_;
-            bool was_xy_active_;
 
             bool have_odom_;
             bool have_imu_;
-            bool have_pressure_;
+            bool have_depth_pose_;
             bool have_dvl_vel_;
             bool have_dvl_alt_;
             bool have_cmd_;
@@ -186,27 +220,34 @@ namespace steelhead_controls
 
             nav_msgs::msg::Odometry::SharedPtr latest_odom_;
             sensor_msgs::msg::Imu::SharedPtr latest_imu_;
-            steelhead_interfaces::msg::PressureSensor::SharedPtr latest_pressure_;
+            geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr latest_depth_pose_;
             tf2::Vector3 dvl_vel_body_;
             double current_altitude_;
             geometry_msgs::msg::Twist latest_cmd_;
 
             rclcpp::Time last_odom_time_;
             rclcpp::Time last_imu_time_;
-            rclcpp::Time last_pressure_time_;
+            rclcpp::Time last_depth_pose_time_;
             rclcpp::Time last_dvl_vel_time_;
             rclcpp::Time last_dvl_alt_time_;
             rclcpp::Time last_cmd_time_;
             rclcpp::Time last_loop_time_;
             rclcpp::Time last_state_pub_time_;
 
+            mutable std::string cached_imu_frame_;
+            mutable bool has_cached_imu_rot_;
+            mutable tf2::Quaternion cached_imu_base_to_sensor_inv_;
+            mutable std::string cached_dvl_frame_;
+            mutable bool has_cached_dvl_rot_;
+            mutable tf2::Quaternion cached_dvl_to_base_rot_;
+
             std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
             std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
 
             rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
             rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
-            rclcpp::Subscription<steelhead_interfaces::msg::PressureSensor>::SharedPtr
-                pressure_sub_;
+            rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr
+                depth_pose_sub_;
             rclcpp::Subscription<marine_acoustic_msgs::msg::Dvl>::SharedPtr dvl_report_sub_;
             rclcpp::Subscription<geometry_msgs::msg::TwistWithCovarianceStamped>::SharedPtr
                 dvl_twist_sub_;

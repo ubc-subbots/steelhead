@@ -84,8 +84,6 @@ private:
     void pose_update(const geometry_msgs::msg::Pose::SharedPtr msg);
     void assisted_setpoint_update(
         const steelhead_interfaces::msg::ControlSetpoint::SharedPtr msg);
-    void auto_setpoint_update(
-        const steelhead_interfaces::msg::ControlSetpoint::SharedPtr msg);
     void active_mode_update(
         const steelhead_interfaces::msg::ControlMode::SharedPtr msg);
 
@@ -115,8 +113,6 @@ private:
     rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr sub_;
     rclcpp::Subscription<steelhead_interfaces::msg::ControlSetpoint>::SharedPtr
         assisted_setpoint_sub_;
-    rclcpp::Subscription<steelhead_interfaces::msg::ControlSetpoint>::SharedPtr
-        auto_setpoint_sub_;
     rclcpp::Subscription<steelhead_interfaces::msg::ControlMode>::SharedPtr
         active_mode_sub_;
     rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr pub_;
@@ -126,13 +122,9 @@ private:
 
     geometry_msgs::msg::Pose::SharedPtr cur_pose;
     steelhead_interfaces::msg::ControlSetpoint::SharedPtr assisted_setpoint_;
-    steelhead_interfaces::msg::ControlSetpoint::SharedPtr auto_setpoint_;
 
     bool use_control_mode_ = false;
     uint8_t active_mode_ = steelhead_interfaces::msg::ControlMode::AUTO;
-    double auto_setpoint_timeout_sec_ = 0.5;
-    rclcpp::Time last_auto_setpoint_time_;
-    bool has_auto_setpoint_ = false;
 
     uint8_t prev_x_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
     uint8_t prev_y_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
@@ -143,7 +135,6 @@ private:
     bool has_last_pose_time_ = false;
     bool has_new_pose_ = false;
     bool has_new_assisted_setpoint_ = false;
-    bool has_new_auto_setpoint_ = false;
 
     float kp_xy_pos_ = 1.2f;
     float kp_z_pos_ = 1.0f;

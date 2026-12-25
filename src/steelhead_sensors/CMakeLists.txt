@@ -79,4 +79,11 @@ install(PROGRAMS
   DESTINATION lib/${PROJECT_NAME}
 )
 
+if(BUILD_TESTING)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(
+    test/test_depth_pose_publisher_launch.py
+  )
+endif()
+
 ament_package()
