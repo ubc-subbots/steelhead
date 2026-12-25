@@ -12,7 +12,7 @@ To run the robot localization node, which synthesizes odometry and IMU data in s
 
         ros2 launch steelhead_localization state_estimator_launch.py
 
-For pool runs using the onboard IMU and Water Linked DVL instead of Gazebo ground-truth odometry, pass the pool config file:
+For pool runs using the onboard IMU, Water Linked DVL, and MS5837 depth sensor instead of Gazebo ground-truth odometry, pass the pool config file:
 
         ros2 launch steelhead_localization state_estimator_launch.py config_file:=pool_state_estimator_config.yaml
 
@@ -24,6 +24,7 @@ For pool runs using the onboard IMU and Water Linked DVL instead of Gazebo groun
 
   - `/steelhead/drivers/imu/out` (`sensor_msgs/Imu`) : IMU data: linear acceleration and angular velocity
   - `/steelhead/drivers/dvl/twist` (`geometry_msgs/TwistWithCovarianceStamped`) : Validated bottom-track DVL linear velocity in `dvl_link` (used with `pool_state_estimator_config.yaml`)
+  - `/steelhead/drivers/depth/pose` (`geometry_msgs/PoseWithCovarianceStamped`) : Lever-arm compensated MS5837 depth (Z only, `odom` frame; used with `pool_state_estimator_config.yaml`)
   - `/steelhead/state` (`nav_msgs/Odometry`) : Odometry: This is the absolute state of the robot, something we most likely won't have and is for simulation purposes only
 
   ### Published Topics
