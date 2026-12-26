@@ -51,6 +51,18 @@ To launch the camera publishers, run:
   ### Published Topics
   - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`) : Contains depth, pressure and temperature.
 
+- `depth_pose_publisher` : Validates MS5837 depth readings, applies tilt-aware lever-arm compensation from `depth_sensor_link` to `base_link` using TF and IMU orientation, and republishes Z (`-depth`) in the `odom` frame for `robot_localization`.
+
+  ### Subscribed Topics
+  - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`)
+  - `drivers/imu/out` (`sensor_msgs/msg/Imu`)
+
+  ### Published Topics
+  - `drivers/depth/pose` (`geometry_msgs/msg/PoseWithCovarianceStamped`)
+
+  ### Parameters
+  - `base_frame` (`string`, default `"base_link"`), `odom_frame` (`string`, default `"odom"`), `depth_variance` (`double`, default `0.0025`), `depth_offset` (`double`, default `0.0`), `min_valid_depth` (`double`, default `-1.0`), `max_valid_depth` (`double`, default `20.0`), `imu_timeout_sec` (`double`, default `0.5`), `use_ros_time` (`bool`, default `true`).
+
 - `waterlinked_dvl_driver` (launched as `/steelhead/drivers/dvl`) : Official Water Linked DVL lifecycle driver node from the `src/third_party/waterlinked_dvl` submodule, configured via `config/dvl.yaml`.
 
   ### Published Topics
@@ -83,7 +95,7 @@ To launch the camera publishers, run:
 ## Launch Files
 
 - `cameras_publisher_launch.py`: Starts the nodes necessary to utilize the usb cameras onboard Steelhead.
-- `depth_sensor_publisher_launch.py`: Starts the depth sensor publisher.
+- `depth_sensor_publisher_launch.py`: Starts the MS5837 depth sensor publisher along with `depth_pose_publisher`.
 - `dvl_publisher_launch.py`: Starts and activates the Water Linked DVL lifecycle driver along with `dvl_twist_publisher`.
 - `imu_publisher_launch.py`: Starts the IMU publisher.
 

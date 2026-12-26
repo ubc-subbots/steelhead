@@ -1,17 +1,23 @@
-#ifndef STEELHEAD_CONTROLS__
-#define STEELHEAD_CONTROLS__
+#ifndef STEELHEAD_CONTROLS__PID_CONTROLLER
+#define STEELHEAD_CONTROLS__PID_CONTROLLER
 #pragma once
 
-#include <string>
-#include <cmath>
 #include <algorithm>
-#include "tf2/LinearMath/Quaternion.hpp"
-#include "tf2/LinearMath/Matrix3x3.hpp"
-#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
-#include <tf2/convert.hpp>
-#include "rclcpp/rclcpp.hpp"
-#include "geometry_msgs/msg/wrench.hpp"
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
+
 #include "geometry_msgs/msg/pose.hpp"
+#include "geometry_msgs/msg/wrench.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "tf2/LinearMath/Matrix3x3.hpp"
+#include "tf2/LinearMath/Quaternion.hpp"
+#include "tf2/convert.hpp"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+
+#include "steelhead_interfaces/msg/control_mode.hpp"
+#include "steelhead_interfaces/msg/control_setpoint.hpp"
 
 namespace steelhead_controls
 {
@@ -24,20 +30,6 @@ public:
     ~PidController();
 
 private:
-
-    void control_loop();
-    rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr sub_;
-    rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr pub_;
-    geometry_msgs::msg::Pose::SharedPtr cur_pose;
-
-    rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_callback_handle_;
-    rcl_interfaces::msg::SetParametersResult parametersCallback(const std::vector<rclcpp::Parameter> &parameters);
-
-    rclcpp::Time last_pose_time_;
-    bool has_last_pose_time_ = false;
-    bool has_new_pose_ = false;
-    rclcpp::TimerBase::SharedPtr control_loop_timer_;
-    void pose_update(const geometry_msgs::msg::Pose::SharedPtr msg);
     struct PID
     {
         void load(float p, float i, float d)
@@ -45,6 +37,14 @@ private:
             Kp = p;
             Ki = i;
             Kd = d;
+        }
+
+        void reset()
+        {
+            sum_error = 0.0f;
+            last_error = 0.0f;
+            filtered_d = 0.0f;
+            initialized = false;
         }
 
         float Kp = 0;
@@ -80,9 +80,81 @@ private:
         }
     };
 
+    void control_loop();
+    void pose_update(const geometry_msgs::msg::Pose::SharedPtr msg);
+    void assisted_setpoint_update(
+        const steelhead_interfaces::msg::ControlSetpoint::SharedPtr msg);
+    void active_mode_update(
+        const steelhead_interfaces::msg::ControlMode::SharedPtr msg);
+
+    geometry_msgs::msg::Wrench computePoseWrench(
+        const geometry_msgs::msg::Pose & pose, float dt);
+    geometry_msgs::msg::Wrench computeSetpointWrench(
+        const steelhead_interfaces::msg::ControlSetpoint & sp, float dt);
+    float computeLinearAxis(
+        uint8_t mode,
+        float pos_error,
+        float vel_target,
+        float vel_measured,
+        bool vel_valid,
+        float ff,
+        float kp_pos,
+        float max_vel,
+        float max_cascaded_vel,
+        PID & pos_pid,
+        PID & vel_pid,
+        float dt);
+    void resetAllPids();
+    static float clampForce(float value, float limit);
+
+    rcl_interfaces::msg::SetParametersResult parametersCallback(
+        const std::vector<rclcpp::Parameter> & parameters);
+
+    rclcpp::Subscription<geometry_msgs::msg::Pose>::SharedPtr sub_;
+    rclcpp::Subscription<steelhead_interfaces::msg::ControlSetpoint>::SharedPtr
+        assisted_setpoint_sub_;
+    rclcpp::Subscription<steelhead_interfaces::msg::ControlMode>::SharedPtr
+        active_mode_sub_;
+    rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr pub_;
+    rclcpp::TimerBase::SharedPtr control_loop_timer_;
+    rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr
+        param_callback_handle_;
+
+    geometry_msgs::msg::Pose::SharedPtr cur_pose;
+    steelhead_interfaces::msg::ControlSetpoint::SharedPtr assisted_setpoint_;
+
+    bool use_control_mode_ = false;
+    uint8_t active_mode_ = steelhead_interfaces::msg::ControlMode::AUTO;
+
+    uint8_t prev_x_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
+    uint8_t prev_y_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
+    uint8_t prev_z_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
+    uint8_t prev_yaw_mode_ = steelhead_interfaces::msg::ControlSetpoint::MODE_POSITION;
+
+    rclcpp::Time last_pose_time_;
+    bool has_last_pose_time_ = false;
+    bool has_new_pose_ = false;
+    bool has_new_assisted_setpoint_ = false;
+
+    float kp_xy_pos_ = 1.2f;
+    float kp_z_pos_ = 1.0f;
+    float max_vx_ = 1.0f;
+    float max_vy_ = 0.8f;
+    float max_vz_ = 0.5f;
+    float max_hold_vel_ = 0.5f;
+    float max_force_x_ = 30.0f;
+    float max_force_y_ = 30.0f;
+    float max_force_z_ = 30.0f;
+    float max_torque_x_ = 20.0f;
+    float max_torque_y_ = 20.0f;
+    float max_torque_z_ = 20.0f;
+
     PID pid_force_x;
     PID pid_force_y;
     PID pid_force_z;
+    PID pid_vel_x;
+    PID pid_vel_y;
+    PID pid_vel_z;
     PID pid_roll;
     PID pid_pitch;
     PID pid_yaw;
@@ -92,4 +164,4 @@ private:
 #include "rclcpp_components/register_node_macro.hpp"
 RCLCPP_COMPONENTS_REGISTER_NODE(steelhead_controls::PidController)
 
-#endif
+#endif  // STEELHEAD_CONTROLS__PID_CONTROLLER
