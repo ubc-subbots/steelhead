@@ -15,7 +15,7 @@ Where `<WORLD_FILE_NAME>` is the name of the world file you want to run in Gazeb
 #### Optimization Guide
 Gazebo can be quite computationally expensive, since it is calculating lots of things simualtaneously. Here are some things you can do to optimize its performance, otherwise just buy a better computer lol.
 
-1. In `src/steelhead_gazebo/models/steelhead_frame/model.sdf`:
+1. In `src/steelhead_gazebo/models/robots/steelhead_frame/model.sdf`:
     * Change the types of the cameras to `camera` rather than `depth`.
     * Reduce the update rates of the sensors (IMU, camera) or down right comment out some of them.
 2. In the world file, most likely `src/steelhead_gazebo/worlds/competition.world`:
@@ -182,6 +182,9 @@ Note: For realistic simulations, its expected that the robot is placed at origin
 `competition.world`
 - A full simulation of the RoboSub competition layout.
 
+`uae_competition.world`
+- A full simulation of the UAE / EDGE UWR 2027 competition course. 
+
 `prequalification.world`
 - World that simulates the conditions needed for the prequalification task.
 
@@ -192,8 +195,19 @@ Note: For realistic simulations, its expected that the robot is placed at origin
 - A world used for generating synthetic data for training. A depth camera is defined with additional plugins for moving the camera (`random_camera_plugin`) and generating bounding boxes (`bounding_box_controller`). 
 
 ## Models
-`woollett_pool`
+Models are organized into subfolders under `src/steelhead_gazebo/models/`.
+
+`models/robosub/woollett_pool`
 - Includes a transparent blue water surface fitted to the pool's interior. The visual follows the pool model and has no collision geometry. The graphic does not add water physics.
+
+`models/robosub/` (`model://robosub/<name>`)
+- RoboSub competition and prequalification course models (`competition_cleanup`, `competition_dropper`, `competition_gate`, `competition_octagon`, `competition_path`, `competition_pinger`, `competition_slalom`, `competition_tagging`, `prequalification_gate`, `prequalification_marker`, and `woollett_pool`).
+
+`models/uae/` (`model://uae/<name>`)
+- 22 primitive SDF models for the EDGE UWR 2027 competition course. 
+
+`models/robots/` (`model://robots/<name>`)
+- Robot and actuator models.
 
 `cube`
 - A simple cube which uses a ROS2 force plugin to accept `geometry_msgs/msg/Wrench` messages on the topic `/steelhead/gazebo_drivers/force`. Here is an example command to apply forces to the cube

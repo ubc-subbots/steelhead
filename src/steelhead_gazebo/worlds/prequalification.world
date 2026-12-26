@@ -64,17 +64,17 @@
 
     <include>
         <pose>3 -1 -0.25 0 0 0</pose>
-        <uri>model://prequalification_gate</uri>
+        <uri>model://robosub/prequalification_gate</uri>
     </include>
 
     <include>
         <pose>10 0 -1.25 0 0 0</pose>
-        <uri>model://prequalification_marker</uri>
+        <uri>model://robosub/prequalification_marker</uri>
     </include>
 
     <include>
         <pose>5 0 -2.25 0 0 0</pose>
-        <uri>model://woollett_pool</uri>
+        <uri>model://robosub/woollett_pool</uri>
     </include>
 
   </world>

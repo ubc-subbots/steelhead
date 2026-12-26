@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="launch">
+    <static>true</static>
+    <link name="body">
+      <visual name="Float_0_visual">
+        <pose>0 -1.0125 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Float_0_collision">
+        <pose>0 -1.0125 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Float_1_visual">
+        <pose>-1.0125 0 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Float_1_collision">
+        <pose>-1.0125 0 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Float_2_visual">
+        <pose>0 1.0125 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Float_2_collision">
+        <pose>0 1.0125 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Float_3_visual">
+        <pose>1.0125 0 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Float_3_collision">
+        <pose>1.0125 0 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>2.025</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

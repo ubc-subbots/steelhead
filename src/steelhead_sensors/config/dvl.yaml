@@ -4,7 +4,7 @@
     # Documentation: https://docs.waterlinked.com/dvl/dvl-protocol/
 
     # Default IP address for the DVL-A50 and DVL-A125
-    ip_address: "192.168.194.95"
+    ip_address: "10.42.0.9"
 
     # Default port for the DVL-A50 and DVL-A125
     port: 16171

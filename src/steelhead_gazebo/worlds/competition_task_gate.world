@@ -71,12 +71,12 @@
     
 
     <include>
-      <uri>model://competition_gate</uri>
+      <uri>model://robosub/competition_gate</uri>
       <pose>3.44451 -0.19134 0.25 0 0 3.13999</pose>
     </include>
 
     <include>
-      <uri>model://woollett_pool</uri>
+      <uri>model://robosub/woollett_pool</uri>
       <pose>0 1.481011 -2.25 0 0 0</pose>
     </include>
   </world>
