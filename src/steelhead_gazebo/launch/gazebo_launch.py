@@ -61,6 +61,16 @@ def generate_launch_description():
         ],
     )
 
+    models_dir = os.path.join(steelhead_gazebo_dir, "gazebo", "models")
+    model_resource_dirs = []
+    if os.path.isdir(models_dir):
+        for root, dirs, files in os.walk(models_dir):
+            if "model.config" in files:
+                dirs.clear()
+                continue
+            dirs.sort()
+            model_resource_dirs.append(root)
+
     grp = "GZ_SIM_RESOURCE_PATH"
     add_resource_path = SetEnvironmentVariable(
         name=grp,
@@ -68,7 +78,7 @@ def generate_launch_description():
             EnvironmentVariable(grp, default_value=""),
             os.pathsep + os.path.dirname(steelhead_gazebo_dir),
             os.pathsep + os.path.join(steelhead_gazebo_dir, "gazebo"),
-            os.pathsep + os.path.join(steelhead_gazebo_dir, "gazebo", "models"),
+            *(os.pathsep + d for d in model_resource_dirs),
         ],
     )
 
