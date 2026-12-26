@@ -619,7 +619,7 @@
   </joint>
   <link name="bottom_camera_link" />
   <joint name="bottom_camera_joint" type="fixed">
-    <origin xyz="0.15 0 -0.10" rpy="0 1.5708 0" />
+    <origin xyz="0.15 0 -0.20" rpy="0 1.5708 0" />
     <parent link="base_link" />
     <child link="bottom_camera_link" />
   </joint>
