@@ -15,9 +15,9 @@ These are sketeches to be uploaded on the board holding the sensors for communic
 
 To launch the `thrust_allocator` node, use the following command
 
-    ros2 launch steelhead_controls thrust_allocator_launch.py
+    ros2 launch steelhead_controls thrust_allocator_launch.py robot:=<ROBOT>
 
-You can change the configuration file for the `thrust_allocator` in the launch file, just be sure that the configuration file you want to use exists in `steelhead_controls/config`.
+Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots`, which supplies `thruster_config.yaml`. 
 
 ### Waypoint Marker
 
@@ -30,6 +30,14 @@ To run the waypoint marker node, run
 To run the Trajectory Generator node, run
 
         ros2 launch steelhead_controls trajectory_generator_launch.py
+
+### Robot State Publisher
+
+To launch the `robot_state_publisher` node with a robot model:
+
+    ros2 launch steelhead_controls state_publisher_launch.py robot:=<ROBOT>
+
+Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` containing `model.urdf`.
 
 ## Nodes
 
@@ -44,7 +52,7 @@ To run the Trajectory Generator node, run
   - `controls/output_forces` (`std_msgs/msg/Float64MultiArray.msg`) : Forces corresponding to each thruster
   - `controls/signals` (`std_msgs/msg/Float64MultiArray.msg`): PWM signals corresponding to each thruster
 
-  ### Parameters (defined in thruster_config.yaml)
+  ### Parameters (defined in input config)
 
   - `num_thrusters` (`int32`): The number of thrusters in the configuration
   - `ti.contrib.x/y/z` (`float32`): The x/y/z-axis contribution of thruster `i`
@@ -54,7 +62,7 @@ To run the Trajectory Generator node, run
   ### Notes
 
   - In the config file, you MUST define the thrusters `t1,...,tn` in the config file where `n = num_thrusters`. See the config file for examples of this configuration
-  - You can currently only configure up to **6** thrusters.
+  - You can configure up to **8** thrusters.
   - In the `config.yaml`, the root key must be the full name of the node being configured
   - Here is a diagram showing how to parameterize a thruster (assume it's in the `z = 0` plane of the centre of mass)
     ![Thruster Config](../../assets/thruster_config.jpg)  
@@ -71,15 +79,16 @@ To run the Trajectory Generator node, run
 
   - `controls/waypoint_marker/current_goal` (`steelhead_interfaces/Waypoint`) : Current target waypoint
   - `controls/input_pose` (`geometry_msgs/Pose`) : Error to target pose. For navigation.
+  - `controls/waypoint_marker/goal_pose` (`geometry_msgs/PoseStamped`) : Active target waypoint pose for RViz `Pose` display.
+  - `controls/waypoint_marker/path` (`nav_msgs/Path`) : History of waypoint poses for RViz `Path` display.
 
   ### Notes
 
-  - Initially, no goal is set.
+  - Initially, no goal is set (zero position error and an identity quaternion are published to `input_pose`).
   - When a goal is set, the waypoint marker continuously monitors AUV state to determine whether the goal is achieved
-    - If a goal is set, attempts to set the same goal is ignored
-    - After a goal is achieved, it returns to the 'no goal' state
+    - If a goal is set, attempts to set the same goal (same pose, type, duration, and position tolerance) are ignored
+    - After a goal is achieved, it continues holding the last achieved waypoint pose on `input_pose` until a new goal is set
     - Success is determined by the 'current_goal' topic, in the 'success' field of the waypoint messages
-  - When no goal is set, Poses with all zeros are published to the 'input_pose' topic, indicating that the AUV should not move
 
 - `trajectory_generator` : A standalone node that generates a set of waypoints based on current pose, destination pose, and trajectory type.
 
@@ -119,6 +128,7 @@ To run the Trajectory Generator node, run
 
   - A target depth to maintain is expected as input to the node via the `depth` parameter, but a default value of 0.5m will be assigned if not specified. If a negative value or zero is provided, it's assumed that depth should not be considered and the script will only adjust for orientation.
   - If desired, yaw can be adjusted via the `hold_yaw` parameter. This is defaulted to false if not provided, since it's unusual for yaw to be controlled via pid.
+  - The vehicle base frame defaults to `base_link` via the `base_frame` parameter. The node listens to `/tf` to transform the IMU orientation and depth sensor lever-arm offsets into the vehicle's base frame.
   - Adjustments published to hover_adjust should terminate with a zeroed wrench when finished, else it will continue onward. The final message should also be a partial adjustment.
 
 - `pid_controller` : A standalone node that provides PID control for the AUV.

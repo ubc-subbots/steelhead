@@ -46,7 +46,9 @@ jobs:
           echo "/usr/local/cuda/bin" >> $GITHUB_PATH
 
       - name: Check out ubc-subbots/steelhead
-        uses: actions/checkout@v3  # Update to the latest version.
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install deps with rosdep
         run: |

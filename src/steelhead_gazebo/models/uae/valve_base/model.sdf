@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="valve_base">
+    <static>true</static>
+    <link name="body">
+      <visual name="Body_0_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0335</radius>
+            <length>0.08</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.5215686275 0.5529411765 0.5843137255 1</ambient>
+          <diffuse>0.5215686275 0.5529411765 0.5843137255 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Body_0_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0335</radius>
+            <length>0.08</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stop_1_visual">
+        <pose>0.055 -0.019 0.106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.013 0.013 0.026</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5215686275 0.5529411765 0.5843137255 1</ambient>
+          <diffuse>0.5215686275 0.5529411765 0.5843137255 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stop_1_collision">
+        <pose>0.055 -0.019 0.106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.013 0.013 0.026</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Stop_2_visual">
+        <pose>-0.019 0.055 0.106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.013 0.013 0.026</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5215686275 0.5529411765 0.5843137255 1</ambient>
+          <diffuse>0.5215686275 0.5529411765 0.5843137255 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stop_2_collision">
+        <pose>-0.019 0.055 0.106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.013 0.013 0.026</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="crack">
+    <static>true</static>
+    <link name="body">
+      <visual name="Backing_0_visual">
+        <pose>0 -0.024 0 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.416 0.001 0.112</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Line_1_visual">
+        <pose>-0.05062776694 -0.026 -0.02149021207 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.24 0.001 0.01</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Outline_2_visual">
+        <pose>0.1426782523 -0.025 0.06056332492 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.104 0.001 0.104</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Scale_3_visual">
+        <pose>0.1294339092 -0.026 0.02778242537 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.001 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Scale_4_visual">
+        <pose>0.1098973527 -0.026 0.07380766804 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.001 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Scale_5_visual">
+        <pose>0.1754591518 -0.026 0.04731898179 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.001 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Scale_6_visual">
+        <pose>0.1559225954 -0.026 0.09334422446 0 -0.401425728 0</pose>
+        <geometry>
+          <box>
+            <size>0.05 0.001 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

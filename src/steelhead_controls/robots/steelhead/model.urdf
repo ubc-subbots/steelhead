@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="steelhead_urdf">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.003 0 -0.02"
+        rpy="0 0 0" />
+      <mass
+        value="12.499" />
+      <inertia
+        ixx="0.548853532"
+        ixy="0.000990367"
+        ixz="0.007434770"
+        iyy="0.725638212"
+        iyz="0.045963196"
+        izz="1.077000000" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_frame/meshes/steelhead_frame.stl" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision name="buoyancy_collision">
+      <origin
+        xyz="0 0 0.04"
+        rpy="0 0 0" />
+      <geometry>
+        <box size="0.5 0.3 0.09512" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="thruster-1_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster-1_joint"
+    type="fixed">
+    <origin
+      xyz="-0.075 -0.3275 0"
+      rpy="-1.57 -1.57 1.57" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster-1_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="thruster-2_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster-2_joint"
+    type="fixed">
+    <origin
+      xyz="0.33 -0.216 -0.0085"
+      rpy="0 -2.355 1.57" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster-2_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="thruster-3_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster-3_joint"
+    type="fixed">
+    <origin
+      xyz="0.33 0.216 -0.0085"
+      rpy="0 2.355 1.57" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster-3_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="thruster_4_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster_4_joint"
+    type="fixed">
+    <origin
+      xyz="-0.075 0.3275 0"
+      rpy="-1.57 1.57 1.57" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster_4_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="thruster_5_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster_5_joint"
+    type="fixed">
+    <origin
+      xyz="-0.219431 0 0.08"
+      rpy="0 3.14 1.57" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster_5_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="thruster-6_link">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.35" />
+      <inertia
+        ixx="0.000875"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="0.000875"
+        iyz="0.0"
+        izz="0.0004375" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://steelhead_thruster/meshes/steelhead_thruster.dae" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+  </link>
+  <joint
+    name="thruster-6_joint"
+    type="fixed">
+    <origin
+      xyz="-0.355 0 0"
+      rpy="1.57 1.57 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="thruster-6_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0.25 0" rpy="0 0 0"/> 
+  </joint>
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.05 0.05 0.05"/></geometry>
+      <material name="red"><color rgba="1 0 0 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="0.45 -0.06 0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="camera_link" />
+  </joint>
+
+  <link name="camera_link_optical" />
+
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708" />
+    <parent link="camera_link" />
+    <child link="camera_link_optical" />
+  </joint>
+
+  <link name="bottom_camera_link">
+    <visual>
+      <geometry><box size="0.05 0.05 0.05"/></geometry>
+      <material name="blue"><color rgba="0 0 1 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="bottom_camera_joint" type="fixed">
+    <origin xyz="0.4 -0.06 0" rpy="0 1.5708 0" />
+    <parent link="base_link" />
+    <child link="bottom_camera_link" />
+  </joint>
+
+  <link name="bottom_camera_link_optical" />
+
+  <joint name="bottom_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708" />
+    <parent link="bottom_camera_link" />
+    <child link="bottom_camera_link_optical" />
+  </joint>
+
+  <link name="depth_sensor_link" />
+
+  <joint name="depth_sensor_joint" type="fixed">
+    <origin xyz="0.1 0.0 -0.05" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="depth_sensor_link" />
+  </joint>
+
+  <!-- Water Linked DVL frame is FRD (x forward, y right, z down) -->
+  <link name="dvl_link" />
+
+  <joint name="dvl_joint" type="fixed">
+    <origin xyz="0 0 -0.10" rpy="3.14159265 0 0" />
+    <parent link="base_link" />
+    <child link="dvl_link" />
+  </joint>
+
+  <gazebo reference="thruster-1_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster-2_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster-3_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster_4_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster_5_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="thruster-6_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <gazebo reference="camera_link">
+    <sensor type="rgbd_camera" name="front_camera">
+      <update_rate>60</update_rate>
+      <visualize>true</visualize>
+      <topic>/front_camera</topic>
+      <frame_id>camera_link</frame_id>
+      <camera name="front">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="bottom_camera_link">
+    <sensor type="camera" name="bottom_camera">
+      <update_rate>60</update_rate>
+      <visualize>true</visualize>
+      <topic>/bottom_camera/image</topic>
+      <frame_id>bottom_camera_link</frame_id>
+      <camera name="bottom">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>200</update_rate>
+      <visualize>true</visualize>
+      <topic>/imu</topic>
+      <frame_id>imu_link</frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <gazebo>
+    <plugin
+      filename="gz-sim-hydrodynamics-system"
+      name="gz::sim::systems::Hydrodynamics">
+      <link_name>base_link</link_name>
+      <disable_added_mass>true</disable_added_mass>
+      <xUabsU>-59.75066625</xUabsU>
+      <xU>-0.2229119791</xU>
+      <yVabsV>-71.13459739</yVabsV>
+      <yV>-1.105547605</yV>
+      <zWabsW>-67.099009</zWabsW>
+      <zW>-0.2472084207</zW>
+      <kPabsP>-5.975066625</kPabsP>
+      <kP>-0.02229119791</kP>
+      <mQabsQ>-7.113459739</mQabsQ>
+      <mQ>-0.1105547605</mQ>
+      <nRabsR>-6.7099009</nRabsR>
+      <nR>-0.02472084207</nR>
+    </plugin>
+
+    <plugin
+      filename="gz-sim-odometry-publisher-system"
+      name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/model/base_link/odometry</odom_topic>
+      <dimensions>3</dimensions>
+    </plugin>
+
+    <plugin
+      filename="libpressure_sensor.so"
+      name="steelhead_gazebo::PressureSensor">
+      <publish_topic>/steelhead/drivers/pressure_sensor</publish_topic>
+      <update_rate>50</update_rate>
+    </plugin>
+
+    <plugin
+      name="steelhead_gazebo::ThrusterDriver"
+      filename="libthruster_driver_plugin.so">
+      <thruster_count>6</thruster_count>
+      <ros>
+        <namespace>/steelhead/controls</namespace>
+        <remapping>output_forces</remapping>
+      </ros>
+    </plugin>
+  </gazebo>
+</robot>

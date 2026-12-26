@@ -12,10 +12,12 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
     EnvironmentVariable,
     LaunchConfiguration,
+    PathJoinSubstitution,
     PythonExpression,
 )
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
 
 CAMERAS = ("front", "bottom")
 POOL_GAINS = {"red": "0.33", "green": "0.75", "blue": "1.0"}
@@ -102,72 +104,87 @@ def create_bridge_and_filters(context):
 
 
 def generate_launch_description():
+
     ld = LaunchDescription()
 
-    ld.add_action(
-        DeclareLaunchArgument(
-            "world", default_value="cube.world", description="Gazebo world file"
-        )
+    world_arg = DeclareLaunchArgument(
+        "world", default_value="cube.world", description="Gazebo world file"
     )
-    ld.add_action(
-        DeclareLaunchArgument(
-            "headless",
-            default_value="false",
-            description="Set to 'true' to run gazebo headless",
-        )
+
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube) to spawn at the origin"
+        ),
     )
-    ld.add_action(
+
+    headless_arg = DeclareLaunchArgument(
+        "headless",
+        default_value="false",
+        description="Set to 'true' to run gazebo headless",
+    )
+
+    render_engine_arg = DeclareLaunchArgument(
+        "render_engine",
+        default_value=EnvironmentVariable(
+            "STEELHEAD_GZ_RENDER_ENGINE", default_value="ogre2"
+        ),
+        choices=["ogre2", "ogre"],
+        description="Rendering engine for gz sim (ogre2 or ogre). Set STEELHEAD_GZ_RENDER_ENGINE env var, or use 'ogre' as a workaround for GPU/virtualization rendering crashes.",
+    )
+
+    underwater_camera_arg = DeclareLaunchArgument(
+        "underwater_camera",
+        default_value="false",
+        choices=["true", "false"],
+        description="Apply the underwater filter to both simulated driver images.",
+    )
+
+    # Bottom keeps the POOL_GAINS defaults; front red is raised to 0.45.
+    gain_args = [
         DeclareLaunchArgument(
-            "render_engine",
-            default_value=EnvironmentVariable(
-                "STEELHEAD_GZ_RENDER_ENGINE", default_value="ogre2"
+            f"{camera}_{channel}_gain",
+            default_value=(
+                "0.45" if (camera, channel) == ("front", "red") else default_gain
             ),
-            choices=["ogre2", "ogre"],
-            description="Gazebo rendering engine; use ogre as a fallback.",
+            description=f"{channel} gain for the {camera} camera (0 to 1).",
         )
-    )
-    ld.add_action(
-        DeclareLaunchArgument(
-            "underwater_camera",
-            default_value="false",
-            choices=["true", "false"],
-            description="Apply the RGB pool tint to both simulated driver images.",
-        )
+        for camera in CAMERAS
+        for channel, default_gain in POOL_GAINS.items()
+    ]
+
+    # We need to add the models and worlds directories to env so gazebo can find them
+    steelhead_gazebo_dir = get_package_share_directory("steelhead_gazebo")
+
+    steelhead_gazebo_prefix = get_package_prefix("steelhead_gazebo")
+    add_plugin_path = SetEnvironmentVariable(
+        name="GZ_SIM_SYSTEM_PLUGIN_PATH",
+        value=[
+            EnvironmentVariable("GZ_SIM_SYSTEM_PLUGIN_PATH", default_value=""),
+            os.pathsep + os.path.join(steelhead_gazebo_prefix, "lib"),
+        ],
     )
 
-    for camera in CAMERAS:
-        for channel, default_gain in POOL_GAINS.items():
-            ld.add_action(
-                DeclareLaunchArgument(
-                    f"{camera}_{channel}_gain",
-                    default_value="0.45"
-                    if (camera, channel) == ("front", "red")
-                    else default_gain,
-                    description=f"{channel} gain for the {camera} camera (0 to 1).",
-                )
-            )
+    models_dir = os.path.join(steelhead_gazebo_dir, "gazebo", "models")
+    model_resource_dirs = []
+    if os.path.isdir(models_dir):
+        for root, dirs, files in os.walk(models_dir):
+            if "model.config" in files:
+                dirs.clear()
+                continue
+            dirs.sort()
+            model_resource_dirs.append(root)
 
-    gazebo_dir = get_package_share_directory("steelhead_gazebo")
-    gazebo_prefix = get_package_prefix("steelhead_gazebo")
-
-    ld.add_action(
-        SetEnvironmentVariable(
-            name="GZ_SIM_SYSTEM_PLUGIN_PATH",
-            value=[
-                EnvironmentVariable("GZ_SIM_SYSTEM_PLUGIN_PATH", default_value=""),
-                os.pathsep + os.path.join(gazebo_prefix, "lib"),
-            ],
-        )
-    )
-    ld.add_action(
-        SetEnvironmentVariable(
-            name="GZ_SIM_RESOURCE_PATH",
-            value=[
-                EnvironmentVariable("GZ_SIM_RESOURCE_PATH", default_value=""),
-                os.pathsep + os.path.join(gazebo_dir, "gazebo"),
-                os.pathsep + os.path.join(gazebo_dir, "gazebo", "models"),
-            ],
-        )
+    grp = "GZ_SIM_RESOURCE_PATH"
+    add_resource_path = SetEnvironmentVariable(
+        name=grp,
+        value=[
+            EnvironmentVariable(grp, default_value=""),
+            os.pathsep + os.path.dirname(steelhead_gazebo_dir),
+            os.pathsep + os.path.join(steelhead_gazebo_dir, "gazebo"),
+            *(os.pathsep + d for d in model_resource_dirs),
+        ],
     )
 
     gz_args = PythonExpression(
@@ -185,17 +202,53 @@ def generate_launch_description():
             '"',
         ]
     )
-    ld.add_action(
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(
-                    get_package_share_directory("ros_gz_sim"),
-                    "launch",
-                    "gz_sim.launch.py",
-                )
-            ),
-            launch_arguments={"gz_args": gz_args}.items(),
-        )
+
+    gazebo_sim = IncludeLaunchDescription(
+        launch_description_source=PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py"
+            )
+        ),
+        launch_arguments={"gz_args": gz_args}.items(),
     )
-    ld.add_action(OpaqueFunction(function=create_bridge_and_filters))
+
+    bridge_and_filters = OpaqueFunction(function=create_bridge_and_filters)
+
+    urdf_path = PathJoinSubstitution(
+        [
+            FindPackageShare("steelhead_controls"),
+            "robots",
+            LaunchConfiguration("robot"),
+            "model.urdf",
+        ]
+    )
+
+    spawn_model = Node(
+        package="ros_gz_sim",
+        executable="create",
+        arguments=[
+            "-file",
+            urdf_path,
+            "-x",
+            "0.0",
+            "-y",
+            "0.0",
+            "-z",
+            "0.0",
+        ],
+        output="screen",
+    )
+
+    ld.add_action(world_arg)
+    ld.add_action(robot_arg)
+    ld.add_action(headless_arg)
+    ld.add_action(render_engine_arg)
+    ld.add_action(underwater_camera_arg)
+    for gain_arg in gain_args:
+        ld.add_action(gain_arg)
+    ld.add_action(add_resource_path)
+    ld.add_action(add_plugin_path)
+    ld.add_action(gazebo_sim)
+    ld.add_action(spawn_model)
+    ld.add_action(bridge_and_filters)
     return ld

@@ -69,6 +69,10 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     ### Published Topics
     - `/motor_control` (`std_msgs/msg/UInt32`) : The unsigned integer message which consists of six 5-bit integers representing the power levels of the six thrusters.
 
+- `thruster_mapper_test` : Interactive keyboard test tool that fires one thruster at a time (keys `1`–`8`, `r` to toggle direction, `+/-` to adjust power, `space` to stop) to map physical thrusters to indices `0`–`7`.
+    ### Published Topics
+    - `/motor_control` (`std_msgs/msg/UInt64`) : Packed 64-bit signal with bit 63 valid marker and eight 5-bit thruster power levels.
+
 
 ## Contributors
 

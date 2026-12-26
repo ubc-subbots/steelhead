@@ -1,0 +1,118 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="rust">
+    <static>true</static>
+    <link name="body">
+      <visual name="Marker_0_visual">
+        <pose>0 -0.025 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15 0.008 0.15</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.4549019608 0.09803921569 1</ambient>
+          <diffuse>1 0.4549019608 0.09803921569 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Marker_0_collision">
+        <pose>0 -0.025 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15 0.008 0.15</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Label_1_visual">
+        <pose>0 -0.03 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.106 0.002 0.106</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_2_visual">
+        <pose>-0.024 -0.032 0.019 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0145</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_3_visual">
+        <pose>-0.007 -0.032 0.01 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0135</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_4_visual">
+        <pose>0.019 -0.032 -0.014 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0175</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_5_visual">
+        <pose>0.031 -0.032 0.018 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0075</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_6_visual">
+        <pose>-0.024 -0.032 -0.023 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0105</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Print_7_visual">
+        <pose>0.003 -0.032 -0.032 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.006</radius>
+            <length>0.001</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

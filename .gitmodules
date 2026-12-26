@@ -1,0 +1,3 @@
+[submodule "src/third_party/waterlinked_dvl"]
+	path = src/third_party/waterlinked_dvl
+	url = https://github.com/waterlinked/waterlinked_dvl.git

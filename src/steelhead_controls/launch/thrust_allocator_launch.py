@@ -1,18 +1,29 @@
-import os
-
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
 
     ld = LaunchDescription()
 
-    config = os.path.join(
-        get_package_share_directory("steelhead_controls"),
-        "config",
-        "thruster_config.yaml",
+    robot_arg = DeclareLaunchArgument(
+        "robot",
+        default_value="steelhead",
+        description=(
+            "Robot directory name under steelhead_controls/robots (e.g. steelhead, piranha, cube)"
+        ),
+    )
+
+    config = PathJoinSubstitution(
+        [
+            FindPackageShare("steelhead_controls"),
+            "robots",
+            LaunchConfiguration("robot"),
+            "thruster_config.yaml",
+        ]
     )
 
     thrust_allocator = Node(
@@ -25,6 +36,7 @@ def generate_launch_description():
         remappings=[("/steelhead/controls/signals", "/motor_control")],
     )
 
+    ld.add_action(robot_arg)
     ld.add_action(thrust_allocator)
 
     return ld

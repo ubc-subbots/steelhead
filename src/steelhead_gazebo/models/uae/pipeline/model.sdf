@@ -1,0 +1,1622 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="pipeline">
+    <static>true</static>
+    <link name="body">
+      <visual name="Long_0_visual">
+        <pose>2 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>4.0</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 0.7960784314 0 1</ambient>
+          <diffuse>1 0.7960784314 0 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Long_0_collision">
+        <pose>2 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>4.0</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Return_1_visual">
+        <pose>4 -1.5 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>3.0</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 0.7960784314 0 1</ambient>
+          <diffuse>1 0.7960784314 0 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Return_1_collision">
+        <pose>4 -1.5 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>3.0</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Start_2_visual">
+        <pose>0.05 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.026</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0 0.5960784314 0.2941176471 1</ambient>
+          <diffuse>0 0.5960784314 0.2941176471 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Bend_3_visual">
+        <pose>3.975 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 0.7960784314 0 1</ambient>
+          <diffuse>1 0.7960784314 0 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Bend_3_collision">
+        <pose>3.975 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Bend_4_visual">
+        <pose>4 -0.025 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 0.7960784314 0 1</ambient>
+          <diffuse>1 0.7960784314 0 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Bend_4_collision">
+        <pose>4 -0.025 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Joint1_5_visual">
+        <pose>0.68 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint1_5_collision">
+        <pose>0.68 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_6_visual">
+        <pose>0.68 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_6_collision">
+        <pose>0.68 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_7_visual">
+        <pose>0.68 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_7_collision">
+        <pose>0.68 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_8_visual">
+        <pose>0.68 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_8_collision">
+        <pose>0.68 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_9_visual">
+        <pose>0.68 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_9_collision">
+        <pose>0.68 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_10_visual">
+        <pose>0.68 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_10_collision">
+        <pose>0.68 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_11_visual">
+        <pose>0.68 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_11_collision">
+        <pose>0.68 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_12_visual">
+        <pose>0.68 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_12_collision">
+        <pose>0.68 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_1_13_visual">
+        <pose>0.6732038166 0.02419987749 0.041 0 0 0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.02489378963 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_1_14_visual">
+        <pose>0.68 -0.0003379216555 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.06846260577 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_1_15_visual">
+        <pose>0.6766019083 -0.03188652055 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.03934632515 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Joint2_16_visual">
+        <pose>2 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint2_16_collision">
+        <pose>2 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_17_visual">
+        <pose>2 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_17_collision">
+        <pose>2 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_18_visual">
+        <pose>2 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_18_collision">
+        <pose>2 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_19_visual">
+        <pose>2 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_19_collision">
+        <pose>2 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_20_visual">
+        <pose>2 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_20_collision">
+        <pose>2 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_21_visual">
+        <pose>2 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_21_collision">
+        <pose>2 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_22_visual">
+        <pose>2 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_22_collision">
+        <pose>2 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_23_visual">
+        <pose>2 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_23_collision">
+        <pose>2 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_2_24_visual">
+        <pose>1.983009541 0.02770527736 0.041 0 0 0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.0151295988 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_25_visual">
+        <pose>2 0.03121067724 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.03255014172 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_26_visual">
+        <pose>2.016990459 0.02770527736 0.041 0 0 -0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.0151295988 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_27_visual">
+        <pose>2.02038855 0.01718907773 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.01938700749 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_28_visual">
+        <pose>2 -0.00734872141 0.041 0 0 -2.431523381</pose>
+        <geometry>
+          <box>
+            <size>0.05913858683 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_29_visual">
+        <pose>1.97961145 -0.02838112067 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.01237620773 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_2_30_visual">
+        <pose>2 -0.03188652055 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.04614250859 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Joint3_31_visual">
+        <pose>3.32 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint3_31_collision">
+        <pose>3.32 0 0 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_32_visual">
+        <pose>3.32 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_32_collision">
+        <pose>3.32 0 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_33_visual">
+        <pose>3.32 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_33_collision">
+        <pose>3.32 0 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_34_visual">
+        <pose>3.32 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_34_collision">
+        <pose>3.32 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_35_visual">
+        <pose>3.32 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_35_collision">
+        <pose>3.32 -0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_36_visual">
+        <pose>3.32 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_36_collision">
+        <pose>3.32 0 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_37_visual">
+        <pose>3.32 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_37_collision">
+        <pose>3.32 0.172 -0.283 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_38_visual">
+        <pose>3.32 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_38_collision">
+        <pose>3.32 0 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_3_39_visual">
+        <pose>3.316633509 0.03125521517 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.03898042709 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_40_visual">
+        <pose>3.336832457 0.02778241349 0.041 0 0 -0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_41_visual">
+        <pose>3.340198949 0.01736400843 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.01920671953 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_42_visual">
+        <pose>3.336832457 0.006945603372 0.041 0 0 -2.3406517</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_43_visual">
+        <pose>3.323366491 0.003472801686 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.02551446137 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_44_visual">
+        <pose>3.336832457 0 0.041 0 0 -0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_45_visual">
+        <pose>3.340198949 -0.01389120674 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.0261523229 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_46_visual">
+        <pose>3.336832457 -0.02778241349 0.041 0 0 -2.3406517</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_3_47_visual">
+        <pose>3.316633509 -0.03125521517 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.03898042709 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Joint4_48_visual">
+        <pose>4 -0.8 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint4_48_collision">
+        <pose>4 -0.8 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_49_visual">
+        <pose>4 -0.8 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_49_collision">
+        <pose>4 -0.8 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_50_visual">
+        <pose>4 -0.8 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_50_collision">
+        <pose>4 -0.8 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_51_visual">
+        <pose>4 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_51_collision">
+        <pose>4 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_52_visual">
+        <pose>3.828 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_52_collision">
+        <pose>3.828 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_53_visual">
+        <pose>4 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_53_collision">
+        <pose>4 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_54_visual">
+        <pose>4.172 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_54_collision">
+        <pose>4.172 -0.8 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_55_visual">
+        <pose>4 -0.8 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_55_collision">
+        <pose>4 -0.8 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_4_56_visual">
+        <pose>4.013927845 -0.800923822 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.07015235608 0.008430011442 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_4_57_visual">
+        <pose>3.993036078 -0.7901480682 0.041 0 0 -2.144536823</pose>
+        <geometry>
+          <box>
+            <size>0.056818486 0.008430011442 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_4_58_visual">
+        <pose>4 -0.8116995757 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.04728136852 0.008430011442 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Fault_59_visual">
+        <pose>4 -0.9 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0265</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9294117647 0.1450980392 0.1215686275 1</ambient>
+          <diffuse>0.9294117647 0.1450980392 0.1215686275 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Joint5_60_visual">
+        <pose>4 -1.7 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint5_60_collision">
+        <pose>4 -1.7 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_61_visual">
+        <pose>4 -1.7 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_61_collision">
+        <pose>4 -1.7 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_62_visual">
+        <pose>4 -1.7 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_62_collision">
+        <pose>4 -1.7 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_63_visual">
+        <pose>4 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_63_collision">
+        <pose>4 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_64_visual">
+        <pose>3.828 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_64_collision">
+        <pose>3.828 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_65_visual">
+        <pose>4 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_65_collision">
+        <pose>4 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_66_visual">
+        <pose>4.172 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_66_collision">
+        <pose>4.172 -1.7 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_67_visual">
+        <pose>4 -1.7 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_67_collision">
+        <pose>4 -1.7 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_5_68_visual">
+        <pose>4 -1.668113479 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.04614250859 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_69_visual">
+        <pose>3.97961145 -1.682135079 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.03340860699 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_70_visual">
+        <pose>3.996601908 -1.696156678 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.03934632515 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_71_visual">
+        <pose>4.016990459 -1.699662078 0.041 0 0 -0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.0151295988 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_72_visual">
+        <pose>4.02038855 -1.713683678 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.02639780724 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_73_visual">
+        <pose>4.016990459 -1.727705277 0.041 0 0 -2.3406517</pose>
+        <geometry>
+          <box>
+            <size>0.0151295988 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_5_74_visual">
+        <pose>3.996601908 -1.731210677 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.03934632515 0.008226958896 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Joint6_75_visual">
+        <pose>4 -2.6 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Joint6_75_collision">
+        <pose>4 -2.6 0 1.570796327 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.034</radius>
+            <length>0.1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Branch_76_visual">
+        <pose>4 -2.6 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Branch_76_collision">
+        <pose>4 -2.6 -0.033 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.023</radius>
+            <length>0.066</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Stand_77_visual">
+        <pose>4 -2.6 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Stand_77_collision">
+        <pose>4 -2.6 -0.15 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.266</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Foot_78_visual">
+        <pose>4 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Foot_78_collision">
+        <pose>4 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0125</radius>
+            <length>0.36</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_79_visual">
+        <pose>3.828 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_79_collision">
+        <pose>3.828 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Tee_80_visual">
+        <pose>4 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Tee_80_collision">
+        <pose>4 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.046</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Cap_81_visual">
+        <pose>4.172 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Cap_81_collision">
+        <pose>4.172 -2.6 -0.283 0 1.570796327 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.017</radius>
+            <length>0.016</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Plate_82_visual">
+        <pose>4 -2.6 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9568627451 0.9607843137 0.9529411765 1</ambient>
+          <diffuse>0.9568627451 0.9607843137 0.9529411765 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Plate_82_collision">
+        <pose>4 -2.6 0.037 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 0.1 0.006</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Ink_6_83_visual">
+        <pose>4 -2.568744785 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.03224744423 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_84_visual">
+        <pose>3.983167543 -2.572217587 0.041 0 0 -2.3406517</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_85_visual">
+        <pose>3.979801051 -2.6 0.041 0 0 -1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.05393473639 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_86_visual">
+        <pose>3.983167543 -2.627782413 0.041 0 0 -0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_87_visual">
+        <pose>4 -2.631255215 0.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.03224744423 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_88_visual">
+        <pose>4.016832457 -2.627782413 0.041 0 0 0.8009409531</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_89_visual">
+        <pose>4.020198949 -2.613891207 0.041 0 0 1.570796327</pose>
+        <geometry>
+          <box>
+            <size>0.0261523229 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_90_visual">
+        <pose>4.016832457 -2.6 0.041 0 0 2.3406517</pose>
+        <geometry>
+          <box>
+            <size>0.01498890228 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Ink_6_91_visual">
+        <pose>3.996633509 -2.596527198 0.041 0 0 3.141592654</pose>
+        <geometry>
+          <box>
+            <size>0.03898042709 0.008150452936 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.06274509804 0.07450980392 0.09019607843 1</ambient>
+          <diffuse>0.06274509804 0.07450980392 0.09019607843 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
