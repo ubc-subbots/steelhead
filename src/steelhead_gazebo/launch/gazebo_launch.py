@@ -20,7 +20,21 @@ from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 CAMERAS = ("front", "bottom")
-POOL_GAINS = {"red": "0.33", "green": "0.75", "blue": "1.0"}
+
+# Tuned by eye against a pool photo, not a measured calibration.
+POOL_GAINS = {"red": "0.30", "green": "0.68", "blue": "1.0"}
+EXPOSURE = "1.8"
+
+# Only the front camera has depth, so only it gets blur and haze.
+DEPTH_EFFECTS = {
+    "blur_near_m": (2.0, "Distance in metres where blur starts."),
+    "blur_far_m": (9.0, "Distance in metres where blur is strongest."),
+    "max_blur_radius": (2, "Strongest blur radius in pixels."),
+    "haze_beta": (0.07, "Haze density per metre; 0 turns haze off."),
+    "water_red": (5, "Red value of the water colour (0 to 255)."),
+    "water_green": (80, "Green value of the water colour (0 to 255)."),
+    "water_blue": (180, "Blue value of the water colour (0 to 255)."),
+}
 
 
 def create_bridge_and_filters(context):
@@ -61,16 +75,18 @@ def create_bridge_and_filters(context):
                     value_type=float,
                 )
 
+            parameters["exposure"] = ParameterValue(
+                LaunchConfiguration("exposure"), value_type=float
+            )
+
             if camera == "front":
-                parameters.update(
-                    {
-                        "depth_topic": "/steelhead/drivers/front_camera/depth/image_raw",
-                        "blur_near_m": 1.0,
-                        "blur_far_m": 6.0,
-                        "max_blur_radius": 4,
-                        "haze_beta": 0.151,
-                    }
+                parameters["depth_topic"] = (
+                    "/steelhead/drivers/front_camera/depth/image_raw"
                 )
+                for name, (default, _) in DEPTH_EFFECTS.items():
+                    parameters[name] = ParameterValue(
+                        LaunchConfiguration(name), value_type=type(default)
+                    )
 
             filters.append(
                 Node(
@@ -141,17 +157,25 @@ def generate_launch_description():
         description="Apply the underwater filter to both simulated driver images.",
     )
 
-    # Bottom keeps the POOL_GAINS defaults; front red is raised to 0.45.
-    gain_args = [
+    filter_args = [
         DeclareLaunchArgument(
             f"{camera}_{channel}_gain",
-            default_value=(
-                "0.45" if (camera, channel) == ("front", "red") else default_gain
-            ),
+            default_value=default_gain,
             description=f"{channel} gain for the {camera} camera (0 to 1).",
         )
         for camera in CAMERAS
         for channel, default_gain in POOL_GAINS.items()
+    ]
+    filter_args.append(
+        DeclareLaunchArgument(
+            "exposure",
+            default_value=EXPOSURE,
+            description="Brightness of both filtered images; 1.0 is unchanged.",
+        )
+    )
+    filter_args += [
+        DeclareLaunchArgument(name, default_value=str(default), description=text)
+        for name, (default, text) in DEPTH_EFFECTS.items()
     ]
 
     # We need to add the models and worlds directories to env so gazebo can find them
@@ -244,8 +268,8 @@ def generate_launch_description():
     ld.add_action(headless_arg)
     ld.add_action(render_engine_arg)
     ld.add_action(underwater_camera_arg)
-    for gain_arg in gain_args:
-        ld.add_action(gain_arg)
+    for filter_arg in filter_args:
+        ld.add_action(filter_arg)
     ld.add_action(add_resource_path)
     ld.add_action(add_plugin_path)
     ld.add_action(gazebo_sim)

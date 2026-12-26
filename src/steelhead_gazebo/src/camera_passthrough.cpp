@@ -137,6 +137,13 @@ CameraPassthrough::CameraPassthrough(const rclcpp::NodeOptions & options)
         throw std::invalid_argument("RGB gains must be finite and between 0 and 1");
     }
 
+    // Brightness scale, like a camera exposing longer; 1.0 changes nothing.
+    const double exposure = declare_parameter<double>("exposure", 1.0);
+    if (!std::isfinite(exposure) || exposure <= 0.0 || exposure > 4.0)
+    {
+        throw std::invalid_argument("exposure must be above 0 and at most 4");
+    }
+
     blur_near_m_ = declare_parameter<double>("blur_near_m", 1.0);
     blur_far_m_ = declare_parameter<double>("blur_far_m", 6.0);
     const auto radius = declare_parameter<std::int64_t>("max_blur_radius", 4);
@@ -226,6 +233,11 @@ void CameraPassthrough::processImage(
         auto rgb = cv_bridge::toCvCopy(
             image_msg, sensor_msgs::image_encodings::RGB8);
 
+        // Read once per frame so brightness can be tuned while running.
+        const double exposure =
+            std::clamp(get_parameter("exposure").as_double(), 0.0, 4.0);
+        // Brighten first so highlights clip to white, then get the water tint.
+        rgb->image.convertTo(rgb->image, -1, exposure);
         cv::multiply(rgb->image, cv::Scalar(red_gain_, green_gain_, blue_gain_),
                      rgb->image);
 
