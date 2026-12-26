@@ -1,0 +1,179 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="competition">
+    <scene>
+      <grid>false</grid>
+      <ambient>0.67 0.73 0.76 1.0</ambient>
+      <background>0.17 0.45 0.54 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>3.7 1.7 8 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0.2 0.35 -1</direction>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin
+      filename="gz-sim-imu-system"
+      name="gz::sim::systems::Imu">
+    </plugin>
+
+    <plugin
+      filename="gz-sim-buoyancy-system"
+      name="gz::sim::systems::Buoyancy">
+      <!-- Scope graded buoyancy to AUVs; UAE props use submerged-weight masses and avoid a gz-sim graded_buoyancy horizontal-cylinder bug. -->
+      <enable>steelhead_urdf</enable>
+      <enable>piranha_auv</enable>
+      <enable>cube_auv</enable>
+      <enable>steelhead_auv</enable>
+      <graded_buoyancy>
+        <default_density>1025</default_density>
+        <density_change>
+          <above_depth>0</above_depth>
+          <density>1.125</density>
+        </density_change>
+      </graded_buoyancy>
+    </plugin>
+
+    <physics name="1ms" type="dart">
+      <max_step_size>0.01</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+
+    <!-- Pool and floating launch zone (origin centered on launch zone at waterline z=0) -->
+    <include>
+      <uri>model://uae/pool</uri>
+      <pose>3.7 1.7 -4.0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/launch</uri>
+      <pose>0.0 0.0 0.0 0 0 0</pose>
+    </include>
+
+    <!-- Harbour gate -->
+    <include>
+      <uri>model://uae/gate</uri>
+      <pose>1.8 0.0 -4.0 0 0 0</pose>
+    </include>
+
+    <!-- Zone 1: Pier wall and hull panel -->
+    <include>
+      <uri>model://uae/pier</uri>
+      <pose>-0.8 4.35 -4.0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/dent</uri>
+      <pose>-0.05 4.35 -2.65 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/growth</uri>
+      <pose>0.45 4.35 -3.15 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/rust</uri>
+      <pose>0.95 4.35 -3.15 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/bolt</uri>
+      <pose>1.45 4.35 -2.65 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/crack</uri>
+      <pose>1.922 4.35 -3.15 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/hull</uri>
+      <pose>2.8 4.35 -4.0 0 0 0</pose>
+    </include>
+
+    <!-- Zone 2: Search grid and recovery props -->
+    <include>
+      <uri>model://uae/grid</uri>
+      <pose>3.3 -0.85 -4.0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/toolbox</uri>
+      <pose>3.8 1.65 -3.999 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/pipe_piece</uri>
+      <pose>4.8 1.65 -3.999 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/buoy</uri>
+      <pose>4.8 0.65 -3.999 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/canister</uri>
+      <pose>4.8 -0.35 -3.999 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/anchor</uri>
+      <pose>5.8 0.65 -3.999 0 0 0</pose>
+    </include>
+
+    <!-- Zone 3: Pipeline, valve, and connector -->
+    <include>
+      <uri>model://uae/pipeline</uri>
+      <pose>4.3 3.9 -3.7 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/valve_base</uri>
+      <pose>8.3 0.9 -3.7 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/valve</uri>
+      <pose>8.3 0.9 -3.7 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/socket</uri>
+      <pose>7.8 0.9 -3.7 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://uae/damaged</uri>
+      <pose>7.8 0.9 -3.699 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

@@ -10,6 +10,15 @@ from launch.substitutions import LaunchConfiguration
 def generate_launch_description():
     ld = LaunchDescription()
 
+    world_arg = DeclareLaunchArgument(
+        "world",
+        default_value="prequalification.world",
+        description=(
+            "Gazebo world file name in steelhead_gazebo/worlds "
+            "(e.g. prequalification.world, competition.world, uae_competition.world)"
+        ),
+    )
+
     robot_arg = DeclareLaunchArgument(
         "robot",
         default_value="piranha",
@@ -27,7 +36,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "world": "prequalification.world",
+            "world": LaunchConfiguration("world"),
             "robot": LaunchConfiguration("robot"),
         }.items(),
     )
@@ -75,6 +84,7 @@ def generate_launch_description():
         )
     )
 
+    ld.add_action(world_arg)
     ld.add_action(robot_arg)
     ld.add_action(gazebo)
     ld.add_action(thrust_allocator)

@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="pool">
+    <static>true</static>
+    <link name="body">
+      <visual name="Floor_0_visual">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 6 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
+          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Floor_0_collision">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 6 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Side_1_visual">
+        <pose>-5.05 0 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 6.2 4</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
+          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Side_1_collision">
+        <pose>-5.05 0 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 6.2 4</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="End_2_visual">
+        <pose>0 -3.05 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 0.1 4</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
+          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+        </material>
+      </visual>
+      <collision name="End_2_collision">
+        <pose>0 -3.05 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 0.1 4</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="Side_3_visual">
+        <pose>5.05 0 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 6.2 4</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
+          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+        </material>
+      </visual>
+      <collision name="Side_3_collision">
+        <pose>5.05 0 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1 6.2 4</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="End_4_visual">
+        <pose>0 3.05 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 0.1 4</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
+          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+        </material>
+      </visual>
+      <collision name="End_4_collision">
+        <pose>0 3.05 2 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10 0.1 4</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="water_surface">
+        <pose>0 0 4 0 0 0</pose>
+        <cast_shadows>false</cast_shadows>
+        <transparency>0.6</transparency>
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>10 6</size>
+          </plane>
+        </geometry>
+        <material>
+          <ambient>0.0 0.4 0.7 1</ambient>
+          <diffuse>0.0 0.4 0.7 1</diffuse>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

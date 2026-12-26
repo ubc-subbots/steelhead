@@ -1,0 +1,273 @@
+<?xml version='1.0'?>
+<sdf version='1.12'>
+  <model name='steelhead_frame'>
+    <link name='base_link'>
+
+      <!-- Edited for Steelhead Sept 17 2026-->
+      <inertial>
+        <mass>12.499</mass>
+        <fluid_added_mass>
+          <xx>6.02798389</xx>
+          <xy>0</xy>
+          <xz>0</xz>
+          <xp>0</xp>
+          <xq>0</xq>
+          <xr>0</xr>
+          <yy>19.30705001</yy>
+          <yz>0</yz>
+          <yp>0</yp>
+          <yq>0</yq>
+          <yr>0</yr>
+          <zz>31.68082819</zz>
+          <zp>0</zp>
+          <zq>0</zq>
+          <zr>0</zr>
+          <pp>0.52934941</pp>
+          <pq>0</pq>
+          <pr>0</pr>
+          <qq>0.29447564</qq>
+          <qr>0</qr>
+          <rr>0.40257545</rr>
+        </fluid_added_mass>
+        <inertia>
+          <ixx> 0.548853532</ixx>
+          <ixy> 0.000990367</ixy>
+          <ixz> 0.007434770</ixz>
+          <iyy> 0.725638212</iyy>
+          <iyz> 0.045963196</iyz>
+          <izz> 1.077000000</izz>
+        </inertia>
+         <pose>0.003 0 -0.02 0 0 0</pose>
+      </inertial>
+
+
+      <!-- Visual Data -->
+      <visual name='visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://robots/steelhead_frame/meshes/steelhead_frame.stl</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1</ambient>
+          <diffuse>0.5 0.5 0.5 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+          <pbr>
+            <metal>
+              <roughness>0.6</roughness>
+              <metalness>0.1</metalness>
+            </metal>
+          </pbr>
+        </material>
+        <transparency>0</transparency>
+        <cast_shadows>1</cast_shadows>
+      </visual>
+
+      <gravity>1</gravity>
+
+      <!-- Collision Data-->
+
+      <collision name='buoyancy_collision'>
+        <pose>0 0 0.04 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.3 0.09512</size>
+          </box>
+        </geometry>
+        
+      </collision>
+      
+      <sensor type="rgbd_camera" name="front_camera">
+        <pose>0.45 -0.06 0 0 0 0</pose>
+        <update_rate>60</update_rate>
+        <visualize>true</visualize>
+        <topic>/front_camera</topic>
+        <frame_id>camera_link</frame_id>
+        <camera name="front">
+          <horizontal_fov>1.3962634</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.02</near>
+            <far>300</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.007</stddev>
+          </noise>
+        </camera>
+      </sensor>
+
+      <sensor type="camera" name="bottom_camera">
+        <pose>0.4 -0.06 0 0 1.57 0</pose>
+        <update_rate>60</update_rate>
+        <visualize>true</visualize>
+        <topic>/bottom_camera/image</topic>
+        <frame_id>bottom_camera_link</frame_id>
+        <camera name="bottom">
+          <horizontal_fov>1.3962634</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.02</near>
+            <far>300</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.007</stddev>
+          </noise>
+        </camera>
+      </sensor>
+
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>200</update_rate>
+        <visualize>true</visualize>
+        <topic>/imu</topic>
+        <frame_id>imu_link</frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.001</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.005</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+        <pose>0 0.25 0 0 0 0</pose>
+      </sensor>
+    </link>
+
+    <static>0</static>
+    <allow_auto_disable>1</allow_auto_disable>
+      <plugin
+        filename="gz-sim-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <disable_added_mass>true</disable_added_mass>
+        <xUabsU>-59.75066625</xUabsU>
+        <xU>-0.2229119791</xU>
+        <yVabsV>-71.13459739</yVabsV>
+        <yV>-1.105547605</yV>
+        <zWabsW>-67.099009</zWabsW>
+        <zW>-0.2472084207</zW>
+        <kPabsP>-5.975066625</kPabsP>
+        <kP>-0.02229119791</kP>
+        <mQabsQ>-7.113459739</mQabsQ>
+        <mQ>-0.1105547605</mQ>
+        <nRabsR>-6.7099009</nRabsR>
+        <nR>-0.02472084207</nR>
+      </plugin>
+
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>base_link</robot_base_frame>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <plugin
+        filename="libpressure_sensor.so"
+        name="steelhead_gazebo::PressureSensor">
+        <publish_topic>/steelhead/drivers/pressure_sensor</publish_topic>
+        <update_rate>50</update_rate>
+      </plugin>
+  
+    <link name='physical_collision_link'>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>0.000001</ixx>
+          <iyy>0.000001</iyy>
+          <izz>0.000001</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <collision name='collision'>
+        <laser_retro>0</laser_retro>
+        <max_contacts>2</max_contacts>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://robots/steelhead_frame/meshes/steelhead_frame_collision.stl</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1</mu>
+              <mu2>1</mu2>
+              <fdir1>0 0 0</fdir1>
+              <slip1>0</slip1>
+              <slip2>0</slip2>
+            </ode>
+            <torsional>
+              <coefficient>1</coefficient>
+              <patch_radius>0</patch_radius>
+              <surface_radius>0</surface_radius>
+              <use_patch_radius>1</use_patch_radius>
+              <ode>
+                <slip>0</slip>
+              </ode>
+            </torsional>
+          </friction>
+          <bounce>
+            <restitution_coefficient>0</restitution_coefficient>
+            <threshold>1e+06</threshold>
+          </bounce>
+          <contact>
+            <collide_without_contact>0</collide_without_contact>
+            <collide_without_contact_bitmask>1</collide_without_contact_bitmask>
+            <collide_bitmask>1</collide_bitmask>
+            <ode>
+              <soft_cfm>0</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e+13</kp>
+              <kd>1</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0</min_depth>
+            </ode>
+            <bullet>
+              <split_impulse>1</split_impulse>
+              <split_impulse_penetration_threshold>-0.01</split_impulse_penetration_threshold>
+              <soft_cfm>0</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e+13</kp>
+              <kd>1</kd>
+            </bullet>
+          </contact>
+        </surface>
+      </collision>
+    </link>
+    <joint name='physical_collision_joint' type='revolute'>
+      <parent>base_link</parent>
+      <child>physical_collision_link</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>0</upper>
+        </limit>
+      </axis>
+    </joint>
+</model>
+</sdf>
