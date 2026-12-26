@@ -11,8 +11,15 @@
           </box>
         </geometry>
         <material>
-          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
-          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+          <ambient>0.48 0.50 0.52 1</ambient>
+          <diffuse>0.58 0.60 0.62 1</diffuse>
+          <specular>0.55 0.55 0.55 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.6</metalness>
+              <roughness>0.45</roughness>
+            </metal>
+          </pbr>
         </material>
       </visual>
       <collision name="Floor_0_collision">
@@ -31,8 +38,15 @@
           </box>
         </geometry>
         <material>
-          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
-          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+          <ambient>0.48 0.50 0.52 1</ambient>
+          <diffuse>0.58 0.60 0.62 1</diffuse>
+          <specular>0.55 0.55 0.55 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.6</metalness>
+              <roughness>0.45</roughness>
+            </metal>
+          </pbr>
         </material>
       </visual>
       <collision name="Side_1_collision">
@@ -51,8 +65,15 @@
           </box>
         </geometry>
         <material>
-          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
-          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+          <ambient>0.48 0.50 0.52 1</ambient>
+          <diffuse>0.58 0.60 0.62 1</diffuse>
+          <specular>0.55 0.55 0.55 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.6</metalness>
+              <roughness>0.45</roughness>
+            </metal>
+          </pbr>
         </material>
       </visual>
       <collision name="End_2_collision">
@@ -71,8 +92,15 @@
           </box>
         </geometry>
         <material>
-          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
-          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+          <ambient>0.48 0.50 0.52 1</ambient>
+          <diffuse>0.58 0.60 0.62 1</diffuse>
+          <specular>0.55 0.55 0.55 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.6</metalness>
+              <roughness>0.45</roughness>
+            </metal>
+          </pbr>
         </material>
       </visual>
       <collision name="Side_3_collision">
@@ -91,8 +119,15 @@
           </box>
         </geometry>
         <material>
-          <ambient>0.6470588235 0.831372549 0.8705882353 1</ambient>
-          <diffuse>0.6470588235 0.831372549 0.8705882353 1</diffuse>
+          <ambient>0.48 0.50 0.52 1</ambient>
+          <diffuse>0.58 0.60 0.62 1</diffuse>
+          <specular>0.55 0.55 0.55 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.6</metalness>
+              <roughness>0.45</roughness>
+            </metal>
+          </pbr>
         </material>
       </visual>
       <collision name="End_4_collision">

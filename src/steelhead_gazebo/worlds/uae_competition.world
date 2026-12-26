@@ -3,23 +3,138 @@
   <world name="competition">
     <scene>
       <grid>false</grid>
-      <ambient>0.67 0.73 0.76 1.0</ambient>
+      <ambient>0.35 0.41 0.44 1.0</ambient>
       <background>0.17 0.45 0.54 1.0</background>
       <shadows>true</shadows>
     </scene>
 
-    <light type="directional" name="sun">
+    <light type="directional" name="overhead_fill">
       <cast_shadows>true</cast_shadows>
       <pose>3.7 1.7 8 0 0 0</pose>
-      <diffuse>0.8 0.8 0.8 1</diffuse>
-      <specular>0.2 0.2 0.2 1</specular>
-      <direction>0.2 0.35 -1</direction>
+      <diffuse>0.25 0.27 0.28 1</diffuse>
+      <specular>0.08 0.08 0.08 1</specular>
+      <direction>0.0 0.08 -1.0</direction>
       <attenuation>
         <range>1000</range>
         <constant>0.9</constant>
         <linear>0.01</linear>
         <quadratic>0.001</quadratic>
       </attenuation>
+    </light>
+
+    <!-- 3x2 indoor ceiling light grid centered over the 10x6 m pool (non-shadow-casting for ogre2 perf) -->
+    <light type="spot" name="ceiling_light_1">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.4 0.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
+    </light>
+
+    <light type="spot" name="ceiling_light_2">
+      <cast_shadows>false</cast_shadows>
+      <pose>3.7 0.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
+    </light>
+
+    <light type="spot" name="ceiling_light_3">
+      <cast_shadows>false</cast_shadows>
+      <pose>7.0 0.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
+    </light>
+
+    <light type="spot" name="ceiling_light_4">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.4 3.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
+    </light>
+
+    <light type="spot" name="ceiling_light_5">
+      <cast_shadows>false</cast_shadows>
+      <pose>3.7 3.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
+    </light>
+
+    <light type="spot" name="ceiling_light_6">
+      <cast_shadows>false</cast_shadows>
+      <pose>7.0 3.2 5.0 0 0 0</pose>
+      <diffuse>0.22 0.23 0.24 1</diffuse>
+      <specular>0.12 0.12 0.12 1</specular>
+      <direction>0 0 -1</direction>
+      <attenuation>
+        <range>25</range>
+        <constant>1.0</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>1.0</inner_angle>
+        <outer_angle>1.8</outer_angle>
+        <falloff>1.0</falloff>
+      </spot>
     </light>
 
     <plugin
