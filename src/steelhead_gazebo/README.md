@@ -65,11 +65,37 @@ Then launch as normal — no flag needed:
 If you're on Mac + UTM, use one of the two — always defaulting to `ogre`.
 
 ### Underwater Camera
-To run the underwater camera node, use the following
+The simulated cameras can be made to look like they are in a pool. This is off by default. To turn it on, use
 
-        ros2 launch steelhead_gazebo underwater_camera_launch.py
+    ros2 launch steelhead_gazebo gazebo_launch.py world:=uae_competition.world robot:=piranha underwater_camera:=true
 
-Sets of parameters for the underwater camera node (water transmission, spectral sensitivity, etc.) are stored in `config/underwater_camera.yaml`. To change which parameters are used, `launch/underwater_camera_launch.py` can be modified
+The filtered images are published on the usual driver topics, so other nodes do not need any changes. The Gazebo window itself does not change, so use `rqt_image_view` to compare:
+
+- Filtered: `/steelhead/drivers/<front|bottom>_camera/image_raw`
+- Original: `/steelhead/simulation/<front|bottom>_camera/image_raw` (only published while the filter is on)
+
+The front camera gets a colour tint, plus blur and haze that increase with distance. The bottom camera has no depth image, so it only gets the tint.
+
+These arguments can be added to the launch command:
+
+| Argument | Default | Effect |
+|---|---|---|
+| `exposure` | `1.8` | Brightness, 1.0 is unchanged |
+| `front_red_gain`, `bottom_red_gain` | `0.30` | How much red is kept (0 to 1) |
+| `front_green_gain`, `bottom_green_gain` | `0.68` | How much green is kept (0 to 1) |
+| `front_blue_gain`, `bottom_blue_gain` | `1.0` | How much blue is kept (0 to 1) |
+| `blur_near_m`, `blur_far_m` | `2.0`, `9.0` | Distances where blur starts and is strongest, in metres |
+| `max_blur_radius` | `2` | Strongest blur in pixels, 0 turns blur off |
+| `haze_beta` | `0.07` | Haze density per metre, 0 turns haze off |
+| `water_red`, `water_green`, `water_blue` | `5`, `80`, `180` | Colour of the water (0 to 255) |
+
+The exposure, haze and water colour can also be changed while the simulation is running, for example
+
+    ros2 param set /front_camera_filter haze_beta 0.15
+
+The defaults were tuned by eye against a pool photo and are not a measured calibration.
+
+The older `underwater_camera` node and `underwater_camera_launch.py` are deprecated, and the executable is no longer built.
 
 ### Teleop Launch
 To run just the necessities for teleop Gazebop simulation, run
@@ -120,7 +146,16 @@ Run `ros2 launch steelhead_gazebo train_yolo_launch.py` to start training the mo
 
 ## Nodes/Plugins
 
-- `underwater_camera`: A node which produces synthesized underwater images from a RGB/depth image pair
+- `camera_passthrough`: A node which makes a simulated camera image look like it was taken underwater. `gazebo_launch.py` starts one per camera when `underwater_camera:=true`.
+
+    ### Subscribed Topics
+    - `input_topic` parameter (`sensor_msgs/msg/Image.msg`) : Original RGB image
+    - `depth_topic` parameter (`sensor_msgs/msg/Image.msg`) : Depth image in metres (`32FC1`), aligned with the RGB image. If empty, only the tint is applied.
+
+    ### Published Topics
+    - `output_topic` parameter (`sensor_msgs/msg/Image.msg`) : Filtered RGB image
+
+- `underwater_camera` (deprecated): A node which produces synthesized underwater images from a RGB/depth image pair
 
     ### Subscribed Topics
     - `front_camera/image_raw` (`sensor_msgs/msg/Image.msg`) : Input RGB image
@@ -261,3 +296,4 @@ At this point your model should be ready to be added to a Gazebo world, you can 
 - Jake Cronin (jcronin97@live.ca)
 - Kevin Huang (kevinh42@student.ubc.ca)
 - Jared Chan (jaredchan42@gmail.com)
+- Henry Zhang
