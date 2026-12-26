@@ -6,6 +6,7 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -14,7 +15,7 @@ def generate_launch_description():
 
     world_arg = DeclareLaunchArgument(
         "world",
-        default_value="prequalification.world",
+        default_value="uae_competition.world",
         description="Gazebo world file name in steelhead_gazebo/worlds or absolute path",
     )
 
@@ -43,6 +44,12 @@ def generate_launch_description():
         "joy_topic",
         default_value="/joy",
         description="Topic carrying standardized sensor_msgs/msg/Joy messages",
+    )
+
+    use_rviz_arg = DeclareLaunchArgument(
+        "use_rviz",
+        default_value="true",
+        description="Launch RViz with all camera perspectives",
     )
 
     gazebo = IncludeLaunchDescription(
@@ -170,11 +177,28 @@ def generate_launch_description():
         )
     )
 
+    rviz_config_file = os.path.join(
+        get_package_share_directory("steelhead_bringup"),
+        "config",
+        "gazebo_assisted_teleop.rviz",
+    )
+
+    rviz = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        output="screen",
+        arguments=["-d", rviz_config_file],
+        parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("use_rviz")),
+    )
+
     ld.add_action(world_arg)
     ld.add_action(robot_arg)
     ld.add_action(use_controller_arg)
     ld.add_action(device_id_arg)
     ld.add_action(joy_topic_arg)
+    ld.add_action(use_rviz_arg)
     ld.add_action(gazebo)
     ld.add_action(state_publisher)
     ld.add_action(state_estimator)
@@ -184,5 +208,6 @@ def generate_launch_description():
     ld.add_action(assisted_controller)
     ld.add_action(controller_teleop)
     ld.add_action(actuators_simulation)
+    ld.add_action(rviz)
 
     return ld

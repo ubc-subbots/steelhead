@@ -372,13 +372,113 @@
         <color rgba="0.768627 0.886275 0.952941 1" />
       </material>
     </visual>
-    <collision name="buoyancy_collision">
-      <origin xyz="0 0 -0.02" rpy="0 0 0" />
+    <collision name="collision_top_plate">
+      <origin xyz="0 0 0.0515" rpy="0 0 0" />
       <geometry>
-        <box size="0.40 0.30 0.0805" />
+        <box size="0.572 0.656 0.005" />
+      </geometry>
+    </collision>
+    <collision name="collision_bottom_plate">
+      <origin xyz="0 0 -0.1775" rpy="0 0 0" />
+      <geometry>
+        <box size="0.572 0.656 0.005" />
+      </geometry>
+    </collision>
+    <collision name="collision_front_bumper">
+      <origin xyz="0.2825 0 -0.063" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.656 0.224" />
+      </geometry>
+    </collision>
+    <collision name="collision_back_bumper">
+      <origin xyz="-0.2825 0 -0.063" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.656 0.224" />
+      </geometry>
+    </collision>
+    <collision name="collision_left_bumper">
+      <origin xyz="0 0.3245 -0.063" rpy="0 0 0" />
+      <geometry>
+        <box size="0.558 0.007 0.224" />
+      </geometry>
+    </collision>
+    <collision name="collision_right_bumper">
+      <origin xyz="0 -0.3245 -0.063" rpy="0 0 0" />
+      <geometry>
+        <box size="0.558 0.007 0.224" />
+      </geometry>
+    </collision>
+    <collision name="collision_handle_top">
+      <origin xyz="0 0 0.176" rpy="0 0 0" />
+      <geometry>
+        <box size="0.250 0.150 0.012" />
+      </geometry>
+    </collision>
+    <collision name="collision_handle_front">
+      <origin xyz="0.102 0 0.112" rpy="0 0 0" />
+      <geometry>
+        <box size="0.010 0.115 0.116" />
+      </geometry>
+    </collision>
+    <collision name="collision_handle_back">
+      <origin xyz="-0.102 0 0.112" rpy="0 0 0" />
+      <geometry>
+        <box size="0.010 0.115 0.116" />
+      </geometry>
+    </collision>
+    <collision name="buoyancy_trim">
+      <origin xyz="-0.0114 0 0.030" rpy="0 0 0" />
+      <geometry>
+        <box size="0.20 0.15 0.04460" />
       </geometry>
     </collision>
   </link>
+  <link name="hook_link">
+    <inertial>
+      <mass value="0.001" />
+      <origin xyz="0.08 0 0" rpy="0 0 0" />
+      <inertia ixx="1e-6" ixy="0.0" ixz="0.0" iyy="1e-6" iyz="0.0" izz="1e-6" />
+    </inertial>
+    <visual name="hook_arm_visual">
+      <origin xyz="0.080 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.160 0.020 0.012" />
+      </geometry>
+      <material name="hook_orange">
+        <color rgba="1.0 0.4 0.0 1.0" />
+      </material>
+    </visual>
+    <collision name="hook_arm_collision">
+      <origin xyz="0.080 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.160 0.020 0.012" />
+      </geometry>
+    </collision>
+    <visual name="hook_tip_visual">
+      <origin xyz="0.154 0 0.0235" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.020 0.035" />
+      </geometry>
+      <material name="hook_orange">
+        <color rgba="1.0 0.4 0.0 1.0" />
+      </material>
+    </visual>
+    <collision name="hook_tip_collision">
+      <origin xyz="0.154 0 0.0235" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.020 0.035" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="hook_joint" type="fixed">
+    <origin xyz="0.286 0 -0.140" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="hook_link" />
+  </joint>
+  <gazebo reference="hook_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
   <link name="thruster-1_link">
     <inertial>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -529,6 +629,18 @@
     <parent link="bottom_camera_link" />
     <child link="bottom_camera_link_optical" />
   </joint>
+  <link name="hook_camera_link" />
+  <joint name="hook_camera_joint" type="fixed">
+    <origin xyz="0.28 0.0 0.015" rpy="0 0.58 0" />
+    <parent link="base_link" />
+    <child link="hook_camera_link" />
+  </joint>
+  <link name="hook_camera_link_optical" />
+  <joint name="hook_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708" />
+    <parent link="hook_camera_link" />
+    <child link="hook_camera_link_optical" />
+  </joint>
   <link name="depth_sensor_link" />
   <joint name="depth_sensor_joint" type="fixed">
     <origin xyz="-0.15 0 -0.05" rpy="0 0 0" />
@@ -574,6 +686,31 @@
       <topic>/bottom_camera/image</topic>
       <frame_id>bottom_camera_link</frame_id>
       <camera name="bottom">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+  <gazebo reference="hook_camera_link">
+    <sensor type="camera" name="hook_camera">
+      <update_rate>60</update_rate>
+      <visualize>true</visualize>
+      <topic>/hook_camera/image</topic>
+      <frame_id>hook_camera_link</frame_id>
+      <camera name="hook">
         <horizontal_fov>1.3962634</horizontal_fov>
         <image>
           <width>640</width>
