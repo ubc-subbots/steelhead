@@ -8,7 +8,7 @@ if(NOT CMAKE_C_STANDARD)
   set(CMAKE_C_STANDARD 99)
 endif()
 
-# Default to C++14
+# Default to C++17
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
 endif()
@@ -19,7 +19,7 @@ endif()
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GAZEBO_CXX_FLAGS} -O3 -DNDEBUG")
 
-# find dependencies
+# Find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
 find_package(gz-sim REQUIRED)
@@ -44,14 +44,14 @@ include_directories(${OpenCV_INCLUDE_DIRS})
 
 # pressure_sensor
 add_library(pressure_sensor SHARED src/pressure_sensor.cpp)
-target_include_directories(pressure_sensor PUBLIC 
+target_include_directories(pressure_sensor PUBLIC
   include
   ${rclcpp_INCLUDE_DIRS}
 )
-target_link_libraries(pressure_sensor 
+target_link_libraries(pressure_sensor
   gz-sim
   ${rclcpp_LIBRARIES}
-  steelhead_interfaces::steelhead_interfaces 
+  steelhead_interfaces::steelhead_interfaces
   geometry_msgs::geometry_msgs
 )
 ament_export_libraries(pressure_sensor)
@@ -63,7 +63,7 @@ install(TARGETS pressure_sensor
 
 # thruster_driver_plugin
 add_library(thruster_driver_plugin SHARED src/thruster_driver_plugin.cpp)
-target_include_directories(thruster_driver_plugin PUBLIC 
+target_include_directories(thruster_driver_plugin PUBLIC
   include
   ${rclcpp_INCLUDE_DIRS}
   ${std_msgs_INCLUDE_DIRS}
@@ -115,10 +115,10 @@ target_include_directories(actuators_command_simulation PUBLIC
 )
 target_include_directories(actuators_command_simulation PUBLIC
   ${std_msgs_INCLUDE_DIRS}
-  ${nav_msgs_INCLUDE_DIRS}
   ${tf2_INCLUDE_DIRS}
   ${ament_index_cpp_INCLUDE_DIRS}
   ${ros_gz_interfaces_INCLUDE_DIRS}
+  ${nav_msgs_INCLUDE_DIRS}
 )
 target_link_libraries(actuators_command_simulation
   rclcpp::rclcpp
@@ -176,7 +176,7 @@ install(TARGETS actuators_command_simulation DESTINATION lib/${PROJECT_NAME})
 #   RUNTIME DESTINATION bin
 # )
 
-#  underwater_camera - deprecated since classic
+# underwater_camera - deprecated since classic
 # add_executable(underwater_camera src/underwater_camera.cpp)
 # target_include_directories(underwater_camera PUBLIC
 #   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -188,6 +188,22 @@ install(TARGETS actuators_command_simulation DESTINATION lib/${PROJECT_NAME})
 # )
 # install(TARGETS underwater_camera DESTINATION lib/${PROJECT_NAME})
 
+# RGB camera filter with optional RGB/depth synchronization
+add_executable(camera_passthrough src/camera_passthrough.cpp)
+target_include_directories(camera_passthrough PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(camera_passthrough PUBLIC
+  rclcpp::rclcpp
+  sensor_msgs::sensor_msgs
+  cv_bridge::cv_bridge
+  message_filters::message_filters
+  ${OpenCV_LIBRARIES}
+)
+install(TARGETS camera_passthrough
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 install(DIRECTORY
   config
@@ -207,6 +223,7 @@ install(DIRECTORY
 
 # Install Python modules
 ament_python_install_package(${PROJECT_NAME})
+
 # Install Python executables
 install(PROGRAMS
   steelhead_gazebo/bounding_box_image_saver.py
@@ -223,7 +240,7 @@ if(BUILD_TESTING)
     TARGET test_gazebo_launch_default_world
     ARGS "headless:=true"
   )
-    
+
   add_launch_test(
     test/test_gazebo_launch.py
     TARGET test_gazebo_launch_cube_world
@@ -234,7 +251,6 @@ if(BUILD_TESTING)
     test/test_underwater_camera_launch.py
     TARGET test_underwater_camera_launch
   )
-
 endif()
 
 ament_package()
