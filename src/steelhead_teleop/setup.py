@@ -31,6 +31,7 @@ setup(
             "ssh_keyboard_pid_teleop = steelhead_teleop.ssh_keyboard_pid_teleop:main",
             "thruster_mapper_test = steelhead_teleop.thruster_mapper_test:main",
             "controller_teleop = steelhead_teleop.controller_teleop:main",
+            "task_keyboard_control = steelhead_teleop.task_keyboard_control:main",
         ],
     },
 )

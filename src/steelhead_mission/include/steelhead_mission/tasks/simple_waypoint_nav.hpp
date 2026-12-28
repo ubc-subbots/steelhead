@@ -1,6 +1,7 @@
 #ifndef STEELHEAD_MISSION__TASKS__SIMPLE_WAYPOINT_NAV
 #define STEELHEAD_MISSION__TASKS__SIMPLE_WAYPOINT_NAV
 
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -8,6 +9,7 @@
 #include "behaviortree_cpp/action_node.h"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "tf2/LinearMath/Matrix3x3.hpp"
 #include "tf2/LinearMath/Quaternion.hpp"
 
 #include "steelhead_interfaces/msg/waypoint.hpp"
@@ -84,6 +86,14 @@ namespace mission
             void odometryCallback(const nav_msgs::msg::Odometry::SharedPtr msg);
 
 
+            /** Latch ports (and optional odom depth/yaw) and publish the waypoint goal.
+             *
+             * @return True once the goal has been computed and published; false if still
+             *         waiting for odometry.
+             */
+            bool latchAndPublishGoal();
+
+
             /** Construct a Waypoint message from the latched port values.
              *
              * @return Populated Waypoint message ready to publish to waypoint_marker.
@@ -101,6 +111,7 @@ namespace mission
 
 
             static constexpr double PUBLISH_RETRY_PERIOD_SEC = 0.5;
+            static constexpr double ODOM_WAIT_TIMEOUT_SEC = 2.0;
 
             rclcpp::Node::SharedPtr node_;
             rclcpp::Publisher<steelhead_interfaces::msg::Waypoint>::SharedPtr waypoint_set_pub_;
@@ -123,6 +134,11 @@ namespace mission
 
             steelhead_interfaces::msg::Waypoint target_waypoint_;
             rclcpp::Time last_publish_time_;
+            std::chrono::steady_clock::time_point wait_start_time_;
+            bool keep_xy_;
+            bool keep_depth_;
+            bool keep_yaw_;
+            bool goal_published_;
             bool goal_acknowledged_;
     };
 

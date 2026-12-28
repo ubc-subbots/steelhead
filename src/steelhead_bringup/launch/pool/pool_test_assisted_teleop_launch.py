@@ -53,6 +53,12 @@ def generate_launch_description():
         description="Topic carrying standardized sensor_msgs/msg/Joy messages",
     )
 
+    use_reactive_tasks_arg = DeclareLaunchArgument(
+        "use_reactive_tasks",
+        default_value="true",
+        description="Launch waypoint_marker and reactive mission_runner",
+    )
+
     bag_record = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -211,12 +217,41 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("use_controller")),
     )
 
+    waypoint_marker = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_controls"),
+                "launch",
+                "waypoint_marker_launch.py",
+            )
+        ),
+        launch_arguments={"use_sim_time": "false"}.items(),
+        condition=IfCondition(LaunchConfiguration("use_reactive_tasks")),
+    )
+
+    mission_runner = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_mission"),
+                "launch",
+                "mission_runner_launch.py",
+            )
+        ),
+        launch_arguments={
+            "mission": "reactive_tasks.xml",
+            "reactive_mode": "true",
+            "use_sim_time": "false",
+        }.items(),
+        condition=IfCondition(LaunchConfiguration("use_reactive_tasks")),
+    )
+
     ld.add_action(robot_arg)
     ld.add_action(use_dvl_arg)
     ld.add_action(record_bag_arg)
     ld.add_action(use_controller_arg)
     ld.add_action(device_id_arg)
     ld.add_action(joy_topic_arg)
+    ld.add_action(use_reactive_tasks_arg)
     ld.add_action(bag_record)
     ld.add_action(state_publisher)
     ld.add_action(serial)
@@ -229,5 +264,7 @@ def generate_launch_description():
     ld.add_action(pid_controller)
     ld.add_action(assisted_controller)
     ld.add_action(controller_teleop)
+    ld.add_action(waypoint_marker)
+    ld.add_action(mission_runner)
 
     return ld

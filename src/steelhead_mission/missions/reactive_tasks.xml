@@ -1,0 +1,74 @@
+<root BTCPP_format="4">
+  <BehaviorTree ID="dive_3m_forward_2m">
+    <Sequence name="dive_3m_forward_2m_seq">
+      <SimpleWaypointNav name="dive_to_3m"
+                         z="-3.0"
+                         keep_xy="true"
+                         keep_yaw="true"
+                         pos_tolerance="0.25"
+                         angle_tolerance="0.25"
+                         duration="0.5"/>
+      <RelativeWaypointNav name="drive_forward_2m"
+                           dx="2.0"
+                           dy="0.0"
+                           dz="0.0"
+                           dyaw="0.0"
+                           pos_tolerance="0.25"
+                           angle_tolerance="0.25"
+                           duration="0.5"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="sway_right_3_2m">
+    <RelativeWaypointNav name="drive_sway_right_3_2m"
+                         dx="0.0"
+                         dy="-3.2"
+                         dz="0.0"
+                         dyaw="0.0"
+                         pos_tolerance="0.25"
+                         angle_tolerance="0.25"
+                         duration="0.5"/>
+  </BehaviorTree>
+
+  <BehaviorTree ID="forward_4m_sway_right_3m">
+    <Sequence name="forward_and_sway_right_seq">
+      <RelativeWaypointNav name="leg1_forward_4m"
+                           dx="4.0"
+                           dy="0.0"
+                           dz="0.0"
+                           dyaw="0.0"
+                           pos_tolerance="0.25"
+                           angle_tolerance="0.25"
+                           duration="0.5"/>
+      <RelativeWaypointNav name="leg2_sway_right_3m"
+                           dx="0.0"
+                           dy="-3.0"
+                           dz="0.0"
+                           dyaw="0.0"
+                           pos_tolerance="0.25"
+                           angle_tolerance="0.25"
+                           duration="0.5"/>
+    </Sequence>
+  </BehaviorTree>
+
+  <BehaviorTree ID="return_to_origin_and_surface">
+    <Sequence name="return_to_origin_and_surface_seq">
+      <SimpleWaypointNav name="return_to_origin"
+                         x="0.0"
+                         y="0.0"
+                         keep_depth="true"
+                         keep_yaw="true"
+                         pos_tolerance="0.35"
+                         angle_tolerance="0.25"
+                         duration="0.5"/>
+      <SimpleWaypointNav name="surface_at_origin"
+                         x="0.0"
+                         y="0.0"
+                         z="0.0"
+                         keep_yaw="true"
+                         pos_tolerance="0.35"
+                         angle_tolerance="0.25"
+                         duration="2.0"/>
+    </Sequence>
+  </BehaviorTree>
+</root>

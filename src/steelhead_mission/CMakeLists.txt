@@ -31,6 +31,7 @@ add_library(steelhead_mission_tasks SHARED
   src/register_nodes.cpp
   src/tasks/drive_for.cpp
   src/tasks/gate_task.cpp
+  src/tasks/relative_waypoint_nav.cpp
   src/tasks/simple_waypoint_nav.cpp
 )
 

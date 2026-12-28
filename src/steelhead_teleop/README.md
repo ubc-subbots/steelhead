@@ -110,6 +110,27 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     ### Published Topics
     - `/motor_control` (`std_msgs/msg/UInt64`) : Packed 64-bit signal with bit 63 valid marker and eight 5-bit thruster power levels.
 
+- `task_keyboard_control` : Interactive keyboard commander for triggering and preempting reactive BehaviorTree tasks served by `mission_runner` (`reactive_mode:=true`). Note that moving the PS4 sticks or triggers while in `AUTO` mode automatically preempts back to `ASSISTED` when `controller_teleop`'s `stick_override_auto` parameter is enabled (default `true`).
+    ### Usage
+    ```bash
+    ros2 run steelhead_teleop task_keyboard_control
+    ```
+    ### Key Bindings
+    | Key | Action |
+    | --- | --- |
+    | `1` | Trigger `dive_3m_forward_2m` |
+    | `2` | Trigger `sway_right_3_2m` |
+    | `3` | Trigger `forward_4m_sway_right_3m` |
+    | `4` | Trigger `return_to_origin_and_surface` |
+    | `space` / `0` | Abort active task and switch to `ASSISTED` |
+    | `x` | Abort active task and switch to `ESTOP` |
+    ### Published Topics
+    - `/steelhead/mission/task` (`std_msgs/msg/String`) : Task ID trigger or `"abort"`
+    - `/steelhead/controls/mode` (`steelhead_interfaces/msg/ControlMode`) : Mode switch request on abort (`ASSISTED` / `ESTOP`)
+    ### Subscribed Topics
+    - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Live mode feedback from `control_mux`
+    - `/steelhead/mission/state` (`std_msgs/msg/String`) : Deduplicated task runner status updates
+
 
 ## Contributors
 

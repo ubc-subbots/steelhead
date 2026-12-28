@@ -196,7 +196,7 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
 
   ### Parameters
   - `use_ukf_velocity_fallback` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
-  - `pos_hold_settle_speed` (`double`, default `0.05`) : Horizontal speed threshold (m/s) below which XY position hold latches after stick release (brakes in velocity mode above this speed).
+  - `pos_hold_settle_speed` (`double`, default `0.05`) : Speed threshold (m/s) below which XY position hold and depth/altitude lock latch after stick/trigger release (braking in velocity mode above this speed).
   - Timeouts, depth/altitude bounds, manual feedforward scales, and initial lock states (all PID gains live in `pid_config.yaml`).
 
 ## Services

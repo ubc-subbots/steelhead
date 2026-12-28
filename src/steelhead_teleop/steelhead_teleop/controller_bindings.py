@@ -141,6 +141,23 @@ class JoyInputMapper:
         msg.torque.z = rx * torque_mags[2]
         return msg
 
+    def has_active_motion(self, trigger_threshold=0.05):
+        """
+        Returns True if any drive stick or trigger exceeds the active threshold.
+
+        :param trigger_threshold: Minimum normalized trigger value considered active.
+        :return: True when the operator is commanding motion on sticks or triggers.
+        """
+        lx, ly, rx, ry, lt, rt = self._read_controls()
+        return (
+            lx != 0.0
+            or ly != 0.0
+            or rx != 0.0
+            or ry != 0.0
+            or lt > trigger_threshold
+            or rt > trigger_threshold
+        )
+
     def _read_controls(self):
         """
         Returns deadzone-filtered sticks and normalized triggers.
