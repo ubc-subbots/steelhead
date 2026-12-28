@@ -418,10 +418,10 @@
   </gazebo>
 
   <gazebo reference="bottom_camera_link">
-    <sensor type="camera" name="bottom_camera">
+    <sensor type="rgbd_camera" name="bottom_camera">
       <update_rate>60</update_rate>
       <visualize>true</visualize>
-      <topic>/bottom_camera/image</topic>
+      <topic>/bottom_camera</topic>
       <frame_id>bottom_camera_link</frame_id>
       <camera name="bottom">
         <horizontal_fov>1.3962634</horizontal_fov>
