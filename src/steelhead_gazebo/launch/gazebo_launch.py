@@ -25,7 +25,13 @@ CAMERAS = ("front", "bottom")
 POOL_GAINS = {"red": "0.30", "green": "0.68", "blue": "1.0"}
 EXPOSURE = "1.8"
 
-# Only the front camera has depth, so only it gets blur and haze.
+# The real bottom camera has no depth. Its simulated depth is only for the
+# filter: the leading underscore hides the topic from "ros2 topic list".
+DEPTH_TOPICS = {
+    "front": "/steelhead/drivers/front_camera/depth/image_raw",
+    "bottom": "/steelhead/simulation/bottom_camera/_depth/image_raw",
+}
+
 DEPTH_EFFECTS = {
     "blur_near_m": (2.0, "Distance in metres where blur starts."),
     "blur_far_m": (9.0, "Distance in metres where blur is strongest."),
@@ -44,10 +50,8 @@ def create_bridge_and_filters(context):
     remappings = [
         ("/model/base_link/odometry", "/steelhead/state"),
         ("/imu", "/steelhead/drivers/imu/out"),
-        (
-            "/front_camera/depth_image",
-            "/steelhead/drivers/front_camera/depth/image_raw",
-        ),
+        ("/front_camera/depth_image", DEPTH_TOPICS["front"]),
+        ("/bottom_camera/depth_image", DEPTH_TOPICS["bottom"]),
         ("/front_camera/camera_info", "/steelhead/drivers/front_camera/camera_info"),
         ("/front_camera/points", "/steelhead/drivers/front_camera/points"),
         ("/bottom_camera/camera_info", "/steelhead/drivers/bottom_camera/camera_info"),
@@ -79,14 +83,11 @@ def create_bridge_and_filters(context):
                 LaunchConfiguration("exposure"), value_type=float
             )
 
-            if camera == "front":
-                parameters["depth_topic"] = (
-                    "/steelhead/drivers/front_camera/depth/image_raw"
+            parameters["depth_topic"] = DEPTH_TOPICS[camera]
+            for name, (default, _) in DEPTH_EFFECTS.items():
+                parameters[name] = ParameterValue(
+                    LaunchConfiguration(name), value_type=type(default)
                 )
-                for name, (default, _) in DEPTH_EFFECTS.items():
-                    parameters[name] = ParameterValue(
-                        LaunchConfiguration(name), value_type=type(default)
-                    )
 
             filters.append(
                 Node(
@@ -97,6 +98,13 @@ def create_bridge_and_filters(context):
                     output="screen",
                 )
             )
+
+    # Without the filter nothing needs this depth, so do not bridge it at all.
+    hidden_depth = (
+        ["/bottom_camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image"]
+        if tint_enabled
+        else []
+    )
 
     bridge = Node(
         package="ros_gz_bridge",
@@ -112,6 +120,7 @@ def create_bridge_and_filters(context):
             "/bottom_camera/image@sensor_msgs/msg/Image[gz.msgs.Image",
             "/bottom_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             "/world/competition/create@ros_gz_interfaces/srv/SpawnEntity",
+            *hidden_depth,
         ],
         remappings=remappings,
         output="screen",
@@ -152,7 +161,7 @@ def generate_launch_description():
 
     underwater_camera_arg = DeclareLaunchArgument(
         "underwater_camera",
-        default_value="false",
+        default_value="true",
         choices=["true", "false"],
         description="Apply the underwater filter to both simulated driver images.",
     )
