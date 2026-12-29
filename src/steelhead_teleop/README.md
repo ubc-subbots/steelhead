@@ -118,6 +118,10 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     ### Key Bindings
     | Key | Action |
     | --- | --- |
+    | `w` / `s` | Forward / backward (X velocity in `ASSISTED`, force in `MANUAL`; preempts `AUTO`) |
+    | `a` / `d` | Sway left / right (Y velocity in `ASSISTED`, force in `MANUAL`; preempts `AUTO`) |
+    | `↑` / `↓` | Heave up / down (Z velocity in `ASSISTED`, force in `MANUAL`; preempts `AUTO`) |
+    | `←` / `→` | Yaw left / right (CCW / CW angular rate in `ASSISTED`, torque in `MANUAL`; preempts `AUTO`) |
     | `1` | Trigger `dive_3m_forward_2m` |
     | `2` | Trigger `sway_right_3_2m` |
     | `3` | Trigger `forward_4m_sway_right_3m` |
@@ -125,8 +129,10 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     | `space` / `0` | Abort active task and switch to `ASSISTED` |
     | `x` | Abort active task and switch to `ESTOP` |
     ### Published Topics
+    - `/steelhead/teleop/cmd_vel` (`geometry_msgs/msg/Twist`) : Backup velocity commands while drive keys are held 
+    - `/steelhead/controls/manual/input_forces` (`geometry_msgs/msg/Wrench`) : Backup manual wrench commands when `active_mode` is `MANUAL`
     - `/steelhead/mission/task` (`std_msgs/msg/String`) : Task ID trigger or `"abort"`
-    - `/steelhead/controls/mode` (`steelhead_interfaces/msg/ControlMode`) : Mode switch request on abort (`ASSISTED` / `ESTOP`)
+    - `/steelhead/controls/mode` (`steelhead_interfaces/msg/ControlMode`) : Mode switch request on abort or drive preemption (`ASSISTED` / `ESTOP`)
     ### Subscribed Topics
     - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Live mode feedback from `control_mux`
     - `/steelhead/mission/state` (`std_msgs/msg/String`) : Deduplicated task runner status updates
