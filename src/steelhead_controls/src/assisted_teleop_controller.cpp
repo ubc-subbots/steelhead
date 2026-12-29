@@ -181,6 +181,15 @@ namespace steelhead_controls
 
     void AssistedTeleopController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
     {
+        tf2::Quaternion q(
+            msg->orientation.x,
+            msg->orientation.y,
+            msg->orientation.z,
+            msg->orientation.w);
+        if (!isValidQuaternion(q))
+        {
+            return;
+        }
         latest_imu_ = msg;
         have_imu_ = true;
         last_imu_time_ = this->now();
@@ -771,7 +780,7 @@ namespace steelhead_controls
                 latest_odom_->pose.pose.orientation.y,
                 latest_odom_->pose.pose.orientation.z,
                 latest_odom_->pose.pose.orientation.w);
-            if (q.length2() > 1e-12)
+            if (isValidQuaternion(q))
             {
                 q_out = q.normalized();
                 return true;
@@ -785,7 +794,7 @@ namespace steelhead_controls
                 latest_imu_->orientation.y,
                 latest_imu_->orientation.z,
                 latest_imu_->orientation.w);
-            if (q_sensor.length2() < 1e-12)
+            if (!isValidQuaternion(q_sensor))
             {
                 return false;
             }
@@ -815,7 +824,7 @@ namespace steelhead_controls
                                 tf.transform.rotation.y,
                                 tf.transform.rotation.z,
                                 tf.transform.rotation.w);
-                            if (q_base_sensor.length2() > 1e-12)
+                            if (isValidQuaternion(q_base_sensor))
                             {
                                 cached_imu_base_to_sensor_inv_ =
                                     q_base_sensor.normalized().inverse();
@@ -965,6 +974,16 @@ namespace steelhead_controls
             target_y_ = latest_odom_->pose.pose.position.y;
             pos_latched_ = true;
         }
+    }
+
+
+    bool AssistedTeleopController::isValidQuaternion(const tf2::Quaternion & q)
+    {
+        return std::isfinite(q.x()) &&
+               std::isfinite(q.y()) &&
+               std::isfinite(q.z()) &&
+               std::isfinite(q.w()) &&
+               q.length2() > 1e-12;
     }
 
 

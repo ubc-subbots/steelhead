@@ -44,7 +44,7 @@ Where `<ROBOT>` is the robot directory name under `steelhead_controls/robots` co
 To launch the wrench arbiter, unified PID controller, and DVL/IMU assisted teleoperation setpoint generator:
 
     ros2 launch steelhead_controls control_mux_launch.py initial_mode:=1
-    ros2 launch steelhead_controls pid_controller_launch.py robot:=<ROBOT> use_control_mode:=true output_forces_topic:=/steelhead/controls/pid/input_forces
+    ros2 launch steelhead_controls pid_controller_launch.py robot:=<ROBOT> use_control_mode:=true
     ros2 launch steelhead_controls assisted_teleop_controller_launch.py
 
 All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_config.yaml`. Pass `use_sim:=true` to `assisted_teleop_controller_launch.py` in Gazebo simulation when direct Water Linked DVL reports are absent.
@@ -149,7 +149,9 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Resets integrators and gates active inputs when `use_control_mode` is `true`.
 
   ### Published Topics
-  - `/steelhead/controls/input_forces` (`geometry_msgs/msg/Wrench`) : Output forces and torques (overridable via `output_forces_topic`, e.g. `/steelhead/controls/pid/input_forces` when routed through `control_mux`).
+  - `/steelhead/controls/input_forces` (`geometry_msgs/msg/Wrench`) : Output forces and torques when `use_control_mode` is `false` (overridable via `output_forces_topic`).
+  - `/steelhead/controls/assisted/input_forces` (`geometry_msgs/msg/Wrench`) : `ASSISTED` mode output when `use_control_mode` is `true` (overridable via `assisted_output_forces_topic`).
+  - `/steelhead/controls/auto/input_forces` (`geometry_msgs/msg/Wrench`) : `AUTO` mode output when `use_control_mode` is `true` (overridable via `auto_output_forces_topic`).
 
   ### Parameters
   - `force_{x,y,z,roll,pitch,yaw}_{p,i,d}` : Position and attitude PID gains.
@@ -159,12 +161,15 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   - `max_force_{x,y,z}`, `max_torque_{x,y,z}` : Wrench clamps applied in setpoint / `use_control_mode` modes.
   - `use_control_mode` (`bool`, default `false`) : Gates inputs by `active_mode` for shared `ASSISTED`/`AUTO` control.
   - `output_forces_topic` (`string`, default `/steelhead/controls/input_forces`).
+  - `assisted_output_forces_topic` (`string`, default `/steelhead/controls/assisted/input_forces`).
+  - `auto_output_forces_topic` (`string`, default `/steelhead/controls/auto/input_forces`).
 
 - `control_mux` : Wrench arbiter that acts as the sole publisher to `/steelhead/controls/input_forces`, switching cleanly between manual, assisted, autonomous, and estop modes with a command timeout watchdog.
 
   ### Subscribed Topics
   - `mode` (`steelhead_interfaces/msg/ControlMode`) : Requested active control mode.
-  - `pid/input_forces` (`geometry_msgs/msg/Wrench`) : Unified `pid_controller` output (forwarded in both `ASSISTED` and `AUTO` modes).
+  - `assisted/input_forces` (`geometry_msgs/msg/Wrench`) : `ASSISTED` mode `pid_controller` output.
+  - `auto/input_forces` (`geometry_msgs/msg/Wrench`) : `AUTO` mode `pid_controller` output.
   - `manual/input_forces` (`geometry_msgs/msg/Wrench`) : Manual teleop wrench source.
 
   ### Published Topics

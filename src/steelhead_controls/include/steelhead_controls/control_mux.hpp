@@ -52,13 +52,6 @@ namespace steelhead_controls
                 uint8_t source_mode);
 
 
-            /** Forward unified pid_controller output in ASSISTED or AUTO modes.
-             *
-             * @param msg Incoming PID wrench command.
-             */
-            void pidWrenchCallback(const geometry_msgs::msg::Wrench::SharedPtr msg);
-
-
             /** Periodic watchdog enforcing ESTOP and active-source timeouts. */
             void watchdogCallback();
 
@@ -98,7 +91,8 @@ namespace steelhead_controls
 
             rclcpp::Subscription<steelhead_interfaces::msg::ControlMode>::SharedPtr mode_sub_;
             rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr manual_sub_;
-            rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr pid_sub_;
+            rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr assisted_sub_;
+            rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr auto_sub_;
 
             rclcpp::TimerBase::SharedPtr watchdog_timer_;
     };

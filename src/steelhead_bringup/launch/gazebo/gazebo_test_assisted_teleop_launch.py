@@ -113,7 +113,6 @@ def generate_launch_description():
             "robot": LaunchConfiguration("robot"),
             "use_sim_time": "true",
             "use_control_mode": "true",
-            "output_forces_topic": "/steelhead/controls/pid/input_forces",
         }.items(),
     )
 

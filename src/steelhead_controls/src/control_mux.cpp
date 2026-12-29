@@ -61,9 +61,19 @@ namespace steelhead_controls
                 wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::MANUAL);
             });
 
-        pid_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
-            "pid/input_forces", rclcpp::QoS(10),
-            std::bind(&ControlMux::pidWrenchCallback, this, std::placeholders::_1));
+        assisted_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
+            "assisted/input_forces", rclcpp::QoS(10),
+            [this](const geometry_msgs::msg::Wrench::SharedPtr msg)
+            {
+                wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::ASSISTED);
+            });
+
+        auto_sub_ = this->create_subscription<geometry_msgs::msg::Wrench>(
+            "auto/input_forces", rclcpp::QoS(10),
+            [this](const geometry_msgs::msg::Wrench::SharedPtr msg)
+            {
+                wrenchCallback(msg, steelhead_interfaces::msg::ControlMode::AUTO);
+            });
 
         auto period = std::chrono::duration<double>(1.0 / watchdog_rate_hz_);
         watchdog_timer_ = this->create_wall_timer(
@@ -120,29 +130,24 @@ namespace steelhead_controls
             return;
         }
 
+        rclcpp::Time now = this->now();
+        if (now.nanoseconds() == 0)
+        {
+            RCLCPP_WARN_ONCE(
+                this->get_logger(),
+                "Ignoring %s wrench while ROS clock is uninitialized (now == 0).",
+                modeToString(active_mode_));
+            return;
+        }
+
         geometry_msgs::msg::Wrench out = *msg;
         sanitizeWrench(out);
 
-        rclcpp::Time now = this->now();
-        if (now.nanoseconds() != 0)
-        {
-            last_active_cmd_time_ = now;
-            has_active_cmd_ = true;
-        }
+        last_active_cmd_time_ = now;
+        has_active_cmd_ = true;
         timed_out_ = false;
 
         output_pub_->publish(out);
-    }
-
-
-    void ControlMux::pidWrenchCallback(const geometry_msgs::msg::Wrench::SharedPtr msg)
-    {
-        if (active_mode_ != steelhead_interfaces::msg::ControlMode::ASSISTED &&
-            active_mode_ != steelhead_interfaces::msg::ControlMode::AUTO)
-        {
-            return;
-        }
-        wrenchCallback(msg, active_mode_);
     }
 
 

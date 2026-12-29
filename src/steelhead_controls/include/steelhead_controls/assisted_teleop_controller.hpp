@@ -164,6 +164,9 @@ namespace steelhead_controls
             void latchCurrentTargets(const rclcpp::Time & now);
 
 
+            static bool isValidQuaternion(const tf2::Quaternion & q);
+
+
             static double normalizeAngle(double angle);
 
 
