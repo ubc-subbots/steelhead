@@ -1,0 +1,3 @@
+# Tested desktop set for Python 3.9-3.12. Choose ONE OpenCV provider.
+numpy==1.26.4
+opencv-python==4.11.0.86

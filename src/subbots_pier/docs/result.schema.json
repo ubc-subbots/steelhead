@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Subbots pier detection result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sequence", "timestamp_s", "width", "height", "detections"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "sequence": {"type": "integer", "minimum": 0},
+    "timestamp_s": {"type": "number", "minimum": 0},
+    "width": {"type": "integer", "minimum": 2},
+    "height": {"type": "integer", "minimum": 2},
+    "detections": {
+      "type": "array", "maxItems": 4,
+      "items": {"$ref": "#/$defs/detection"}
+    },
+    "ros": {
+      "type": "object", "additionalProperties": false,
+      "required": ["frame_id", "sec", "nanosec", "clock"],
+      "properties": {
+        "frame_id": {"type": "string"},
+        "sec": {"type": "integer", "minimum": 0},
+        "nanosec": {"type": "integer", "minimum": 0, "maximum": 999999999},
+        "clock": {"enum": ["header", "arrival"]}
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}
+    },
+    "detection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "cell", "bbox_xyxy", "center_xy", "quad_xy", "evidence", "cell_source"],
+      "properties": {
+        "label": {"enum": ["Rust", "Missing Bolt", "Marine Growth", "Dent"]},
+        "cell": {"type": ["string", "null"], "pattern": "^[A-F][12]$"},
+        "bbox_xyxy": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "center_xy": {"$ref": "#/$defs/point"},
+        "quad_xy": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/point"}},
+        "evidence": {"enum": ["contour", "patch"]},
+        "cell_source": {"enum": ["observed", "retained", "unknown"]}
+      },
+      "if": {"properties": {"cell": {"type": "null"}}},
+      "then": {"properties": {"cell_source": {"const": "unknown"}}},
+      "else": {"properties": {"cell_source": {"enum": ["observed", "retained"]}}}
+    }
+  }
+}

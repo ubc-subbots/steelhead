@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>subbots_pier</name>
+  <version>3.1.0</version>
+  <description>Pier wall marker recognition and grid localization for UBC Subbots.</description>
+  <maintainer email="ubc.subbots@gmail.com">UBC Subbots</maintainer>
+  <license>Unspecified</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
