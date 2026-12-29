@@ -193,6 +193,7 @@ Rebuild `steelhead_mission` and reference `<MyTask>` directly in your mission XM
   - `groot_port` (`int`, default `1667`) : TCP port for `BT::Groot2Publisher` live monitoring (`0` disables Groot2).
   - `reactive_mode` (`bool`, default `false`) : When `true`, registers all trees in `mission_file`, waits for task IDs on `mission/task`, requests `ControlMode::AUTO`, preempts on mode exit, and returns to `ASSISTED` when a task finishes.
   - `mode_ack_timeout_sec` (`double`, default `1.5`) : Timeout waiting for `control_mux` to confirm `AUTO` mode after a task trigger.
+  - `stage_timeout_sec` (`double`, default `1.5`) : Timeout waiting for odometry and `waypoint_marker` to acknowledge a current-pose hold waypoint before requesting `AUTO`.
 
 ## Contributors
 

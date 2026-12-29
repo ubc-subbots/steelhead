@@ -656,12 +656,14 @@ namespace steelhead_controls
                 }
                 if (z_active)
                 {
+                    const double clamped_depth =
+                        std::clamp(sensors.current_depth, min_depth_, max_depth_);
                     target_depth_ = std::clamp(
                         target_depth_ - cmd.linear.z * dt, min_depth_, max_depth_);
                     target_depth_ = std::clamp(
                         target_depth_,
-                        std::max(min_depth_, sensors.current_depth - MAX_VERTICAL_TARGET_LEAD),
-                        std::min(max_depth_, sensors.current_depth + MAX_VERTICAL_TARGET_LEAD));
+                        std::max(min_depth_, clamped_depth - MAX_VERTICAL_TARGET_LEAD),
+                        std::min(max_depth_, clamped_depth + MAX_VERTICAL_TARGET_LEAD));
                 }
                 sp.pose_error.position.z = sensors.current_depth - target_depth_;
                 sp.velocity_target.linear.z = 0.0;
@@ -723,12 +725,14 @@ namespace steelhead_controls
                 }
                 if (z_active)
                 {
+                    const double clamped_alt =
+                        std::clamp(current_altitude_, min_altitude_, max_altitude_);
                     target_altitude_ = std::clamp(
                         target_altitude_ + cmd.linear.z * dt, min_altitude_, max_altitude_);
                     target_altitude_ = std::clamp(
                         target_altitude_,
-                        std::max(min_altitude_, current_altitude_ - MAX_VERTICAL_TARGET_LEAD),
-                        std::min(max_altitude_, current_altitude_ + MAX_VERTICAL_TARGET_LEAD));
+                        std::max(min_altitude_, clamped_alt - MAX_VERTICAL_TARGET_LEAD),
+                        std::min(max_altitude_, clamped_alt + MAX_VERTICAL_TARGET_LEAD));
                 }
                 sp.pose_error.position.z = target_altitude_ - current_altitude_;
                 sp.velocity_target.linear.z = 0.0;
