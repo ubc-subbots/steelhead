@@ -132,8 +132,7 @@ namespace sensors
                 {
                     sensor_offset_world = tf2::quatRotate(q_base, cached_depth_offset_base_);
                 }
-                // Sensor below base_link has negative offset.z and reads deeper,
-                // so adding sensor_offset_world.z converts sensor depth to base_link.
+                
                 depth_base += sensor_offset_world.z();
             }
         }

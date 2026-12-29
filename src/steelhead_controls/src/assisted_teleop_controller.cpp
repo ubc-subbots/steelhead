@@ -16,7 +16,7 @@ namespace steelhead_controls
       dvl_timeout_sec_(0.5),
       cmd_timeout_sec_(0.5),
       min_good_beams_(3),
-      use_ukf_velocity_fallback_(false),
+      use_sim_(false),
       stick_deadband_(0.05),
       pos_hold_settle_speed_(0.05),
       min_depth_(0.0),
@@ -117,9 +117,9 @@ namespace steelhead_controls
 
         RCLCPP_INFO(
             this->get_logger(),
-            "AssistedTeleopController started (rate=%.1fHz, ukf_vel_fallback=%s, vertical=%u, heading=%s, pos_hold=%s, vel_assist=%s).",
+            "AssistedTeleopController started (rate=%.1fHz, use_sim=%s, vertical=%u, heading=%s, pos_hold=%s, vel_assist=%s).",
             rate,
-            use_ukf_velocity_fallback_ ? "true" : "false",
+            use_sim_ ? "true" : "false",
             static_cast<unsigned>(vertical_mode_),
             heading_lock_ ? "on" : "off",
             position_hold_ ? "on" : "off",
@@ -135,8 +135,8 @@ namespace steelhead_controls
         dvl_timeout_sec_ = this->declare_parameter<double>("dvl_timeout_sec", 0.5);
         cmd_timeout_sec_ = this->declare_parameter<double>("cmd_timeout_sec", 0.5);
         min_good_beams_ = static_cast<int>(this->declare_parameter<int>("min_good_beams", 3));
-        use_ukf_velocity_fallback_ =
-            this->declare_parameter<bool>("use_ukf_velocity_fallback", false);
+        use_sim_ =
+            this->declare_parameter<bool>("use_sim", false);
         stick_deadband_ = this->declare_parameter<double>("stick_deadband", 0.05);
         pos_hold_settle_speed_ =
             this->declare_parameter<double>("pos_hold_settle_speed", 0.05);
@@ -483,7 +483,7 @@ namespace steelhead_controls
                 s.vel_z = dvl_vel_body_.z();
             }
         }
-        else if (use_ukf_velocity_fallback_ && s.ukf_fresh)
+        else if (use_sim_ && s.ukf_fresh)
         {
             s.vel_valid = true;
             s.vel_x = latest_odom_->twist.twist.linear.x;

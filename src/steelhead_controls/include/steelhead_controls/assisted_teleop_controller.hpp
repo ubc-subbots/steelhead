@@ -177,7 +177,7 @@ namespace steelhead_controls
             double dvl_timeout_sec_;
             double cmd_timeout_sec_;
             int min_good_beams_;
-            bool use_ukf_velocity_fallback_;
+            bool use_sim_;
             double stick_deadband_;
             double pos_hold_settle_speed_;
 

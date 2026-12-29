@@ -28,24 +28,6 @@ def generate_launch_description():
         ),
     )
 
-    use_controller_arg = DeclareLaunchArgument(
-        "use_controller",
-        default_value="true",
-        description="Launch controller_teleop gamepad node",
-    )
-
-    device_id_arg = DeclareLaunchArgument(
-        "device_id",
-        default_value="0",
-        description="SDL joystick device ID passed to joy",
-    )
-
-    joy_topic_arg = DeclareLaunchArgument(
-        "joy_topic",
-        default_value="/joy",
-        description="Topic carrying standardized sensor_msgs/msg/Joy messages",
-    )
-
     use_rviz_arg = DeclareLaunchArgument(
         "use_rviz",
         default_value="true",
@@ -145,7 +127,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "use_sim_time": "true",
-            "use_ukf_velocity_fallback": "true",
+            "use_sim": "true",
         }.items(),
     )
 
@@ -159,12 +141,9 @@ def generate_launch_description():
         ),
         launch_arguments={
             "launch_joy": "true",
-            "device_id": LaunchConfiguration("device_id"),
-            "joy_topic": LaunchConfiguration("joy_topic"),
             "initial_mode": "assisted",
             "use_sim_time": "true",
         }.items(),
-        condition=IfCondition(LaunchConfiguration("use_controller")),
     )
 
     actuators_simulation = IncludeLaunchDescription(
@@ -195,9 +174,6 @@ def generate_launch_description():
 
     ld.add_action(world_arg)
     ld.add_action(robot_arg)
-    ld.add_action(use_controller_arg)
-    ld.add_action(device_id_arg)
-    ld.add_action(joy_topic_arg)
     ld.add_action(use_rviz_arg)
     ld.add_action(gazebo)
     ld.add_action(state_publisher)

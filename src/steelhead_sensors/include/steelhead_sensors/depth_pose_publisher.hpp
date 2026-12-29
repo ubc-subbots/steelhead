@@ -31,7 +31,6 @@ namespace sensors
         public:
 
 
-            /** Construct the DepthPosePublisher node and configure pubs/subs/TF. */
             DepthPosePublisher();
 
 

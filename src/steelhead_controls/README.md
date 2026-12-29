@@ -47,7 +47,7 @@ To launch the wrench arbiter, unified PID controller, and DVL/IMU assisted teleo
     ros2 launch steelhead_controls pid_controller_launch.py robot:=<ROBOT> use_control_mode:=true output_forces_topic:=/steelhead/controls/pid/input_forces
     ros2 launch steelhead_controls assisted_teleop_controller_launch.py
 
-All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_config.yaml`. Pass `use_ukf_velocity_fallback:=true` to `assisted_teleop_controller_launch.py` in Gazebo simulation when direct Water Linked DVL reports are absent.
+All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_config.yaml`. Pass `use_sim:=true` to `assisted_teleop_controller_launch.py` in Gazebo simulation when direct Water Linked DVL reports are absent.
 
 ## Nodes
 
@@ -195,7 +195,7 @@ All PID gains and velocity/wrench limits live in a single `robots/<ROBOT>/pid_co
   - `controls/assisted/set_mode` (`steelhead_interfaces/srv/SetAssistMode`) : Toggles lock modes and latches or overrides target depth, altitude, heading, and XY position.
 
   ### Parameters
-  - `use_ukf_velocity_fallback` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
+  - `use_sim` (`bool`, default `false`) : Uses UKF twist when direct DVL reports are absent (for Gazebo simulation).
   - `pos_hold_settle_speed` (`double`, default `0.05`) : Horizontal speed threshold (m/s) below which XY position hold latches after stick release (brakes in velocity mode above this speed).
   - Timeouts, depth/altitude bounds, manual feedforward scales, and initial lock states (all PID gains live in `pid_config.yaml`).
 

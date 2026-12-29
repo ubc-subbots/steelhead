@@ -82,7 +82,7 @@ def generate_test_description():
         namespace="/steelhead",
         parameters=[
             {
-                "use_ukf_velocity_fallback": True,
+                "use_sim": True,
                 "min_depth": 0.0,
                 "max_depth": 5.0,
                 "min_altitude": 0.25,
