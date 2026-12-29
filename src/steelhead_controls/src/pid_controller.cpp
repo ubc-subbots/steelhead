@@ -32,6 +32,10 @@ namespace steelhead_controls
     use_control_mode_ = this->declare_parameter<bool>("use_control_mode", false);
     std::string output_forces_topic = this->declare_parameter<std::string>(
       "output_forces_topic", "/steelhead/controls/input_forces");
+    std::string assisted_output_forces_topic = this->declare_parameter<std::string>(
+      "assisted_output_forces_topic", "/steelhead/controls/assisted/input_forces");
+    std::string auto_output_forces_topic = this->declare_parameter<std::string>(
+      "auto_output_forces_topic", "/steelhead/controls/auto/input_forces");
     int initial_mode = static_cast<int>(this->declare_parameter<int>(
       "initial_mode", steelhead_interfaces::msg::ControlMode::AUTO));
     if (initial_mode < steelhead_interfaces::msg::ControlMode::MANUAL ||
@@ -64,7 +68,17 @@ namespace steelhead_controls
         mode_qos,
         std::bind(&PidController::active_mode_update, this, _1));
 
-    pub_ = create_publisher<geometry_msgs::msg::Wrench>(output_forces_topic, 10);
+    if (use_control_mode_)
+    {
+      assisted_pub_ = create_publisher<geometry_msgs::msg::Wrench>(
+        assisted_output_forces_topic, 10);
+      auto_pub_ = create_publisher<geometry_msgs::msg::Wrench>(
+        auto_output_forces_topic, 10);
+    }
+    else
+    {
+      pub_ = create_publisher<geometry_msgs::msg::Wrench>(output_forces_topic, 10);
+    }
 
     RCLCPP_INFO(this->get_logger(), "PID Controller starting!");
 
@@ -134,11 +148,21 @@ namespace steelhead_controls
     param_callback_handle_ = this->add_on_set_parameters_callback(
       std::bind(&PidController::parametersCallback, this, _1));
 
-    RCLCPP_INFO(
-      this->get_logger(),
-      "PID Controller successfully started (use_control_mode=%s, output=%s)!",
-      use_control_mode_ ? "true" : "false",
-      output_forces_topic.c_str());
+    if (use_control_mode_)
+    {
+      RCLCPP_INFO(
+        this->get_logger(),
+        "PID Controller successfully started (use_control_mode=true, assisted=%s, auto=%s)!",
+        assisted_output_forces_topic.c_str(),
+        auto_output_forces_topic.c_str());
+    }
+    else
+    {
+      RCLCPP_INFO(
+        this->get_logger(),
+        "PID Controller successfully started (use_control_mode=false, output=%s)!",
+        output_forces_topic.c_str());
+    }
   }
 
   PidController::~PidController()
@@ -235,13 +259,17 @@ namespace steelhead_controls
     dt = std::min(dt, 0.5f);
     last_pose_time_ = now;
 
-    if (use_setpoint && active_setpoint)
+    if (use_setpoint && active_setpoint && assisted_pub_)
     {
-      pub_->publish(computeSetpointWrench(*active_setpoint, dt));
+      assisted_pub_->publish(computeSetpointWrench(*active_setpoint, dt));
     }
     else if (use_pose && cur_pose)
     {
-      pub_->publish(computePoseWrench(*cur_pose, dt));
+      auto & target_pub = use_control_mode_ ? auto_pub_ : pub_;
+      if (target_pub)
+      {
+        target_pub->publish(computePoseWrench(*cur_pose, dt));
+      }
     }
   }
 

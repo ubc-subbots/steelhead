@@ -35,30 +35,6 @@ def generate_launch_description():
         description="Record all topics to a rosbag under ~/pool_test_bags",
     )
 
-    use_controller_arg = DeclareLaunchArgument(
-        "use_controller",
-        default_value="true",
-        description="Launch controller_teleop gamepad node",
-    )
-
-    device_id_arg = DeclareLaunchArgument(
-        "device_id",
-        default_value="0",
-        description="SDL joystick device ID passed to joy",
-    )
-
-    joy_topic_arg = DeclareLaunchArgument(
-        "joy_topic",
-        default_value="/joy",
-        description="Topic carrying standardized sensor_msgs/msg/Joy messages",
-    )
-
-    use_reactive_tasks_arg = DeclareLaunchArgument(
-        "use_reactive_tasks",
-        default_value="true",
-        description="Launch waypoint_marker and reactive mission_runner",
-    )
-
     bag_record = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -181,7 +157,6 @@ def generate_launch_description():
             "robot": LaunchConfiguration("robot"),
             "use_sim_time": "false",
             "use_control_mode": "true",
-            "output_forces_topic": "/steelhead/controls/pid/input_forces",
         }.items(),
     )
 
@@ -195,7 +170,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "use_sim_time": "false",
-            "use_ukf_velocity_fallback": "false",
+            "use_sim": "false",
         }.items(),
     )
 
@@ -209,12 +184,9 @@ def generate_launch_description():
         ),
         launch_arguments={
             "launch_joy": "true",
-            "device_id": LaunchConfiguration("device_id"),
-            "joy_topic": LaunchConfiguration("joy_topic"),
             "initial_mode": "assisted",
             "use_sim_time": "false",
         }.items(),
-        condition=IfCondition(LaunchConfiguration("use_controller")),
     )
 
     waypoint_marker = IncludeLaunchDescription(
@@ -248,10 +220,6 @@ def generate_launch_description():
     ld.add_action(robot_arg)
     ld.add_action(use_dvl_arg)
     ld.add_action(record_bag_arg)
-    ld.add_action(use_controller_arg)
-    ld.add_action(device_id_arg)
-    ld.add_action(joy_topic_arg)
-    ld.add_action(use_reactive_tasks_arg)
     ld.add_action(bag_record)
     ld.add_action(state_publisher)
     ld.add_action(serial)

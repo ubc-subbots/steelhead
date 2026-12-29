@@ -15,8 +15,8 @@ This package provides no executables. See ROS2 tutorials (such as [this](https:/
 - `Float` Message wrapping a single 32-bit float value
 - `PressureSensor` Message that holds pressure, depth and temperature, most likely implemented by the MS5837 pressure sensor
 - `HoverAdjustment` Message used for the hover_at_depth node that dictates the force override and type.
-- `ControlMode` Message representing the active control arbitration mode (`MANUAL`, `ASSISTED`, `AUTO`, `ESTOP`).
-- `ControlSetpoint` Message carrying per-axis control modes (`MODE_DIRECT`, `MODE_POSITION`, `MODE_VELOCITY`, `MODE_CASCADED`), pose error, velocity target/measurement, and feedforward wrench for the unified `pid_controller`.
+- `ControlMode` Message representing the active control arbitration mode.
+- `ControlSetpoint` Message carrying per-axis control modes, pose error, velocity target/measurement, and feedforward wrench for the unified `pid_controller`.
 - `AssistState` Message publishing active assisted navigation locks, target setpoints, and sensor validity flags.
 ### Services
 - `ObjectDetection` Service used to detect objects in a given image

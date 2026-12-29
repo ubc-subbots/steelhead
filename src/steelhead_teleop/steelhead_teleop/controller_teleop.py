@@ -151,7 +151,6 @@ class ControllerTeleop(Node):
             return
 
         if action == "assisted_hover_takeover":
-            self._publish_mode(ControlMode.ASSISTED)
             req = SetAssistMode.Request()
             req.vertical_mode = SetAssistMode.Request.VERTICAL_DEPTH_LOCK
             req.set_heading_lock = True
@@ -163,7 +162,9 @@ class ControllerTeleop(Node):
             req.latch_current_depth = True
             req.latch_current_heading = True
             req.latch_current_position = True
-            self._call_assist_service(req, action)
+            self._call_assist_service(
+                req, action, on_success=self._complete_hover_takeover
+            )
             return
 
         if action == "toggle_depth_lock":
@@ -331,7 +332,7 @@ class ControllerTeleop(Node):
         self.cmd_vel_pub.publish(Twist())
         self.force_pub.publish(Wrench())
 
-    def _call_assist_service(self, request, action_name):
+    def _call_assist_service(self, request, action_name, on_success=None):
         """Calls SetAssistMode asynchronously without blocking the event loop."""
         if not self.assist_cli.service_is_ready():
             self.get_logger().warning(
@@ -340,10 +341,12 @@ class ControllerTeleop(Node):
             return
         future = self.assist_cli.call_async(request)
         future.add_done_callback(
-            lambda fut, name=action_name: self._on_assist_response(fut, name)
+            lambda fut, name=action_name, cb=on_success: self._on_assist_response(
+                fut, name, cb
+            )
         )
 
-    def _on_assist_response(self, future, action_name):
+    def _on_assist_response(self, future, action_name, on_success=None):
         """Logs completion or rejection of a SetAssistMode call."""
         exc = future.exception()
         if exc is not None:
@@ -360,6 +363,17 @@ class ControllerTeleop(Node):
             return
         self.assist_state = response.state
         self.get_logger().info(f"Action '{action_name}' applied: {response.message}")
+        if on_success is not None:
+            on_success()
+
+    def _complete_hover_takeover(self):
+        """Switches to ASSISTED after hover locks succeed unless ESTOP is active."""
+        if self.current_mode == ControlMode.ESTOP:
+            self.get_logger().warning(
+                "Skipping assisted_hover_takeover mode switch while ESTOP is active."
+            )
+            return
+        self._publish_mode(ControlMode.ASSISTED)
 
     def _parse_mode(self, mode_str):
         """Converts a mode name parameter string to a ControlMode constant."""

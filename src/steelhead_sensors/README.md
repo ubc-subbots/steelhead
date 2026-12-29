@@ -51,7 +51,7 @@ To launch the camera publishers, run:
   ### Published Topics
   - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`) : Contains depth, pressure and temperature.
 
-- `depth_pose_publisher` : Validates MS5837 depth readings, applies tilt-aware lever-arm compensation from `depth_sensor_link` to `base_link` using TF and IMU orientation, and republishes Z (`-depth`) in the `odom` frame for `robot_localization`.
+- `depth_pose_publisher` : Validates MS5837 depth readings, applies tilt-aware lever-arm compensation from `depth_sensor_link` to `base_link` using TF and IMU orientation, and republishes Z in the `odom` frame for `robot_localization`.
 
   ### Subscribed Topics
   - `drivers/pressure_sensor` (`steelhead_interfaces/msg/PressureSensor`)

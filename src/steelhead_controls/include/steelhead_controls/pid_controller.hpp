@@ -116,6 +116,8 @@ private:
     rclcpp::Subscription<steelhead_interfaces::msg::ControlMode>::SharedPtr
         active_mode_sub_;
     rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr pub_;
+    rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr assisted_pub_;
+    rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr auto_pub_;
     rclcpp::TimerBase::SharedPtr control_loop_timer_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr
         param_callback_handle_;

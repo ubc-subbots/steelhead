@@ -16,7 +16,7 @@ namespace steelhead_controls
       dvl_timeout_sec_(0.5),
       cmd_timeout_sec_(0.5),
       min_good_beams_(3),
-      use_ukf_velocity_fallback_(false),
+      use_sim_(false),
       stick_deadband_(0.05),
       pos_hold_settle_speed_(0.05),
       min_depth_(0.0),
@@ -117,9 +117,9 @@ namespace steelhead_controls
 
         RCLCPP_INFO(
             this->get_logger(),
-            "AssistedTeleopController started (rate=%.1fHz, ukf_vel_fallback=%s, vertical=%u, heading=%s, pos_hold=%s, vel_assist=%s).",
+            "AssistedTeleopController started (rate=%.1fHz, use_sim=%s, vertical=%u, heading=%s, pos_hold=%s, vel_assist=%s).",
             rate,
-            use_ukf_velocity_fallback_ ? "true" : "false",
+            use_sim_ ? "true" : "false",
             static_cast<unsigned>(vertical_mode_),
             heading_lock_ ? "on" : "off",
             position_hold_ ? "on" : "off",
@@ -135,8 +135,8 @@ namespace steelhead_controls
         dvl_timeout_sec_ = this->declare_parameter<double>("dvl_timeout_sec", 0.5);
         cmd_timeout_sec_ = this->declare_parameter<double>("cmd_timeout_sec", 0.5);
         min_good_beams_ = static_cast<int>(this->declare_parameter<int>("min_good_beams", 3));
-        use_ukf_velocity_fallback_ =
-            this->declare_parameter<bool>("use_ukf_velocity_fallback", false);
+        use_sim_ =
+            this->declare_parameter<bool>("use_sim", false);
         stick_deadband_ = this->declare_parameter<double>("stick_deadband", 0.05);
         pos_hold_settle_speed_ =
             this->declare_parameter<double>("pos_hold_settle_speed", 0.05);
@@ -181,6 +181,15 @@ namespace steelhead_controls
 
     void AssistedTeleopController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
     {
+        tf2::Quaternion q(
+            msg->orientation.x,
+            msg->orientation.y,
+            msg->orientation.z,
+            msg->orientation.w);
+        if (!isValidQuaternion(q))
+        {
+            return;
+        }
         latest_imu_ = msg;
         have_imu_ = true;
         last_imu_time_ = this->now();
@@ -483,7 +492,7 @@ namespace steelhead_controls
                 s.vel_z = dvl_vel_body_.z();
             }
         }
-        else if (use_ukf_velocity_fallback_ && s.ukf_fresh)
+        else if (use_sim_ && s.ukf_fresh)
         {
             s.vel_valid = true;
             s.vel_x = latest_odom_->twist.twist.linear.x;
@@ -864,7 +873,7 @@ namespace steelhead_controls
                 latest_odom_->pose.pose.orientation.y,
                 latest_odom_->pose.pose.orientation.z,
                 latest_odom_->pose.pose.orientation.w);
-            if (q.length2() > 1e-12)
+            if (isValidQuaternion(q))
             {
                 q_out = q.normalized();
                 return true;
@@ -878,7 +887,7 @@ namespace steelhead_controls
                 latest_imu_->orientation.y,
                 latest_imu_->orientation.z,
                 latest_imu_->orientation.w);
-            if (q_sensor.length2() < 1e-12)
+            if (!isValidQuaternion(q_sensor))
             {
                 return false;
             }
@@ -908,7 +917,7 @@ namespace steelhead_controls
                                 tf.transform.rotation.y,
                                 tf.transform.rotation.z,
                                 tf.transform.rotation.w);
-                            if (q_base_sensor.length2() > 1e-12)
+                            if (isValidQuaternion(q_base_sensor))
                             {
                                 cached_imu_base_to_sensor_inv_ =
                                     q_base_sensor.normalized().inverse();
@@ -1058,6 +1067,16 @@ namespace steelhead_controls
             target_y_ = latest_odom_->pose.pose.position.y;
             pos_latched_ = true;
         }
+    }
+
+
+    bool AssistedTeleopController::isValidQuaternion(const tf2::Quaternion & q)
+    {
+        return std::isfinite(q.x()) &&
+               std::isfinite(q.y()) &&
+               std::isfinite(q.z()) &&
+               std::isfinite(q.w()) &&
+               q.length2() > 1e-12;
     }
 
 

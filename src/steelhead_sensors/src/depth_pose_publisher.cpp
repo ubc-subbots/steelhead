@@ -132,8 +132,7 @@ namespace sensors
                 {
                     sensor_offset_world = tf2::quatRotate(q_base, cached_depth_offset_base_);
                 }
-                // Sensor below base_link has negative offset.z and reads deeper,
-                // so adding sensor_offset_world.z converts sensor depth to base_link.
+                
                 depth_base += sensor_offset_world.z();
             }
         }
@@ -182,7 +181,11 @@ namespace sensors
             latest_imu_->orientation.y,
             latest_imu_->orientation.z,
             latest_imu_->orientation.w);
-        if (q_sensor.length2() < 1e-12)
+        if (!std::isfinite(q_sensor.x()) ||
+            !std::isfinite(q_sensor.y()) ||
+            !std::isfinite(q_sensor.z()) ||
+            !std::isfinite(q_sensor.w()) ||
+            !(q_sensor.length2() > 1e-12))
         {
             return false;
         }
@@ -209,7 +212,11 @@ namespace sensors
                             tf.transform.rotation.y,
                             tf.transform.rotation.z,
                             tf.transform.rotation.w);
-                        if (q_base_sensor.length2() > 1e-12)
+                        if (std::isfinite(q_base_sensor.x()) &&
+                            std::isfinite(q_base_sensor.y()) &&
+                            std::isfinite(q_base_sensor.z()) &&
+                            std::isfinite(q_base_sensor.w()) &&
+                            q_base_sensor.length2() > 1e-12)
                         {
                             cached_imu_base_to_sensor_inv_ = q_base_sensor.normalized().inverse();
                             cached_imu_frame_ = latest_imu_->header.frame_id;

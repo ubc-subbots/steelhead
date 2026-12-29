@@ -95,6 +95,12 @@ class Bno085ImuPublisher(Node):
             ay = float(tokens[5])
             az = float(tokens[6])
 
+            if not all(
+                math.isfinite(v) for v in (yaw_deg, pitch_deg, roll_deg, ax, ay, az)
+            ):
+                self.get_logger().warning(f"Non-finite float in line: {line}")
+                return
+
             # Convert yaw/pitch/roll in degrees to quaternion (Z->Y->X)
             yaw_rad = math.radians(yaw_deg)
             pitch_rad = math.radians(pitch_deg)

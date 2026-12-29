@@ -16,6 +16,7 @@ from launch_ros.actions import Node
 from marine_acoustic_msgs.msg import Dvl
 from nav_msgs.msg import Odometry
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import Imu
 
 from steelhead_interfaces.msg import AssistState, ControlMode, ControlSetpoint
 from steelhead_interfaces.srv import SetAssistMode
@@ -70,7 +71,6 @@ def generate_test_description():
             pid_config,
             {
                 "use_control_mode": True,
-                "output_forces_topic": "/steelhead/controls/pid/input_forces",
             },
         ],
     )
@@ -82,7 +82,7 @@ def generate_test_description():
         namespace="/steelhead",
         parameters=[
             {
-                "use_ukf_velocity_fallback": True,
+                "use_sim": True,
                 "min_depth": 0.0,
                 "max_depth": 5.0,
                 "min_altitude": 0.25,
@@ -121,6 +121,9 @@ class TestAssistedNav(unittest.TestCase):
         cls.odom_pub = cls.node.create_publisher(
             Odometry, "/steelhead/controls/ukf/odometry/filtered", 10
         )
+        cls.imu_pub = cls.node.create_publisher(
+            Imu, "/steelhead/drivers/imu/out", 10
+        )
         cls.depth_pub = cls.node.create_publisher(
             PoseWithCovarianceStamped, "/steelhead/drivers/depth/pose", 10
         )
@@ -135,6 +138,12 @@ class TestAssistedNav(unittest.TestCase):
         )
         cls.manual_pub = cls.node.create_publisher(
             Wrench, "/steelhead/controls/manual/input_forces", 10
+        )
+        cls.assisted_wrench_pub = cls.node.create_publisher(
+            Wrench, "/steelhead/controls/assisted/input_forces", 10
+        )
+        cls.auto_wrench_pub = cls.node.create_publisher(
+            Wrench, "/steelhead/controls/auto/input_forces", 10
         )
 
         cls.setpoint_sub = cls.node.create_subscription(
@@ -432,6 +441,64 @@ class TestAssistedNav(unittest.TestCase):
         self._set_control_mode(ControlMode.ESTOP)
         self._pump(0.15, lambda: self.manual_pub.publish(manual))
         assert self.latest_wrench.force.x == pytest.approx(0.0, abs=1e-4)
+
+    def test_06_non_finite_imu_rejected_before_heading_latch(self):
+        """Non-finite IMU orientation is rejected and does not poison heading latch."""
+        self._set_control_mode(ControlMode.MANUAL)
+        self._pump(0.65)
+
+        nan_imu = Imu()
+        nan_imu.header.frame_id = "base_link"
+        nan_imu.orientation.x = float("nan")
+        nan_imu.orientation.y = 0.0
+        nan_imu.orientation.z = 0.0
+        nan_imu.orientation.w = 1.0
+        self.imu_pub.publish(nan_imu)
+        self._pump(0.05)
+
+        self._set_control_mode(ControlMode.ASSISTED)
+        self._pump(0.15, lambda: self.imu_pub.publish(nan_imu))
+
+        assert self.latest_state.imu_valid is False
+        assert self.latest_setpoint.stabilize_roll_pitch is False
+        assert self.latest_setpoint.yaw_mode == ControlSetpoint.MODE_DIRECT
+        bad_q = self.latest_setpoint.pose_error.orientation
+        assert all(math.isfinite(v) for v in (bad_q.x, bad_q.y, bad_q.z, bad_q.w))
+
+        good_imu = Imu()
+        good_imu.header.frame_id = "base_link"
+        qx, qy, qz, qw = _yaw_pitch_roll_to_quat(0.0, 0.0, 0.5)
+        good_imu.orientation.x = qx
+        good_imu.orientation.y = qy
+        good_imu.orientation.z = qz
+        good_imu.orientation.w = qw
+        self._pump(0.2, lambda: self.imu_pub.publish(good_imu))
+
+        assert self.latest_state.imu_valid is True
+        assert math.isfinite(self.latest_state.target_yaw)
+        assert self.latest_state.target_yaw == pytest.approx(0.5, abs=0.05)
+        assert self.latest_setpoint.stabilize_roll_pitch is True
+        assert self.latest_setpoint.yaw_mode == ControlSetpoint.MODE_POSITION
+        good_q = self.latest_setpoint.pose_error.orientation
+        assert all(math.isfinite(v) for v in (good_q.x, good_q.y, good_q.z, good_q.w))
+
+    def test_07_mux_rejects_cross_mode_pid_wrenches(self):
+        """control_mux rejects AUTO wrenches in ASSISTED mode and vice versa."""
+        cross_wrench = Wrench()
+        cross_wrench.force.x = 25.0
+
+        self._set_control_mode(ControlMode.ASSISTED)
+        self._pump(0.15, lambda: self.auto_wrench_pub.publish(cross_wrench))
+        assert self.latest_wrench.force.x != pytest.approx(25.0, abs=1e-2)
+
+        self._set_control_mode(ControlMode.AUTO)
+        self._pump(0.15, lambda: self.assisted_wrench_pub.publish(cross_wrench))
+        assert self.latest_wrench.force.x != pytest.approx(25.0, abs=1e-2)
+
+        auto_wrench = Wrench()
+        auto_wrench.force.x = 9.0
+        self._pump(0.15, lambda: self.auto_wrench_pub.publish(auto_wrench))
+        assert self.latest_wrench.force.x == pytest.approx(9.0, abs=1e-3)
 
 
 @launch_testing.post_shutdown_test()

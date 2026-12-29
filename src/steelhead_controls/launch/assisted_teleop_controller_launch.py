@@ -15,8 +15,8 @@ def generate_launch_description():
         description="Use simulation clock",
     )
 
-    use_ukf_velocity_fallback_arg = DeclareLaunchArgument(
-        "use_ukf_velocity_fallback",
+    use_sim_arg = DeclareLaunchArgument(
+        "use_sim",
         default_value="false",
         description=(
             "Use UKF twist when direct DVL reports are absent (for Gazebo simulation)"
@@ -34,15 +34,15 @@ def generate_launch_description():
                 "use_sim_time": ParameterValue(
                     LaunchConfiguration("use_sim_time"), value_type=bool
                 ),
-                "use_ukf_velocity_fallback": ParameterValue(
-                    LaunchConfiguration("use_ukf_velocity_fallback"), value_type=bool
+                "use_sim": ParameterValue(
+                    LaunchConfiguration("use_sim"), value_type=bool
                 ),
             }
         ],
     )
 
     ld.add_action(use_sim_time_arg)
-    ld.add_action(use_ukf_velocity_fallback_arg)
+    ld.add_action(use_sim_arg)
     ld.add_action(assisted_controller)
 
     return ld

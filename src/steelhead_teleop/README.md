@@ -54,7 +54,7 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     ### Published Topics
     - `/steelhead/controls/hover_adjust` (`steelhead_interfaces/msg/HoverAdjustment.msg`) : The adjustment applied to hover_at_depth's target pose 
 
-- `controller_teleop` : Gamepad teleop node consuming standardized `sensor_msgs/msg/Joy` messages (works with PS4/PS5/Xbox controllers on both native Linux and WSL2). Launching `controller_teleop_launch.py` automatically starts ROS 2 `joy`'s `game_controller_node` translator (set `launch_joy:=false` to supply your own `/joy` publisher). On Linux/WSL2, ensure your user belongs to the `input` group (`sudo usermod -aG input $USER`) so SDL2 can read `/dev/input/event*`.
+- `controller_teleop` : Gamepad teleop node consuming standardized `sensor_msgs/msg/Joy` messages (works with any standard game controller). Launching `controller_teleop_launch.py` automatically starts ROS 2 `joy`'s `game_controller_node` translator. On Linux/WSL2, ensure your user belongs to the `input` group (`sudo usermod -aG input $USER`) so SDL2 can read `/dev/input/event*`.
 
     ### Usage
     ```bash
@@ -77,19 +77,19 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     ### Default Gamepad Mapping (`game_controller_node`)
     | Input | Action |
     | --- | --- |
-    | Left Stick Y / X (axes 1 / 0) | Surge / Sway velocity (or force in `MANUAL`) |
-    | Right Stick X (axis 2) | Yaw rate (or torque in `MANUAL`) |
-    | Right Stick Y (axis 3) | Pitch torque (`MANUAL` only) |
-    | R2/RT / L2/LT (axes 5 / 4) | Up / Down velocity (or force in `MANUAL`) |
-    | `Cross` / `A` (button 0) | Toggle depth lock (pressure sensor) |
-    | `Circle` / `B` (button 1) | Toggle altitude lock (DVL bottom-track) |
-    | `Square` / `X` (button 2) | Toggle heading lock (IMU) |
-    | `Triangle` / `Y` (button 3) | Toggle XY position hold |
-    | `Share` / `Back` (button 4) | `ESTOP` (zero wrench) |
-    | `Options` / `Start` (button 6) | Assisted hover takeover (switch to `ASSISTED`, latch current state) |
-    | `L1` / `LB` (button 9) | Toggle velocity assist / active braking |
-    | `R1` / `RB` (button 10) | Toggle `ASSISTED` ↔ `MANUAL` control mode |
-    | D-Pad Up / Down (buttons 11 / 12) | Step target depth or altitude |
+    | Left Stick Y / X | Surge / Sway velocity (or force in `MANUAL`) |
+    | Right Stick X | Yaw rate (or torque in `MANUAL`) |
+    | Right Stick Y | Pitch torque (`MANUAL` only) |
+    | R2/RT / L2/LT | Up / Down velocity (or force in `MANUAL`) |
+    | `Cross` / `A` | Toggle depth lock (pressure sensor) |
+    | `Circle` / `B` | Toggle altitude lock (DVL bottom-track) |
+    | `Square` / `X` | Toggle heading lock (IMU) |
+    | `Triangle` / `Y` | Toggle XY position hold |
+    | `Share` / `Back` | `ESTOP` (zero wrench) |
+    | `Options` / `Start` | Assisted hover takeover (switch to `ASSISTED`, latch current state) |
+    | `L1` / `LB` | Toggle velocity assist / active braking |
+    | `R1` / `RB` | Toggle `ASSISTED` ↔ `MANUAL` control mode |
+    | D-Pad Up / Down | Step target depth or altitude |
 
 - `sim_thrust_mapper` : A standalone node which takes in input from the thrust allocator and multiplexes it to the gazebo driver topic for each simulated thruster
 
