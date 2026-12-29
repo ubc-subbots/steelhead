@@ -31,6 +31,7 @@ find_package(OpenCV 4.2 REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(marine_acoustic_msgs REQUIRED)
 
 include_directories(include ${catkin_INCLUDE_DIRS})
 
@@ -74,6 +75,22 @@ target_include_directories(hover_at_depth PUBLIC
   $<INSTALL_INTERFACE:include>
 )
 
+add_executable(control_mux
+  src/control_mux.cpp
+)
+target_include_directories(control_mux PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
+add_executable(assisted_teleop_controller
+  src/assisted_teleop_controller.cpp
+)
+target_include_directories(assisted_teleop_controller PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
 target_link_libraries(thrust_allocator PUBLIC rclcpp::rclcpp rclcpp_components::component Eigen3::Eigen steelhead_interfaces::steelhead_interfaces geometry_msgs::geometry_msgs sensor_msgs::sensor_msgs ${OpenCV_LIBRARIES})
 install(TARGETS thrust_allocator
   DESTINATION lib/${PROJECT_NAME}
@@ -96,6 +113,26 @@ install(TARGETS actuators_command
 
 target_link_libraries(hover_at_depth PUBLIC rclcpp::rclcpp rclcpp_components::component steelhead_interfaces::steelhead_interfaces geometry_msgs::geometry_msgs sensor_msgs::sensor_msgs tf2::tf2 tf2_ros::tf2_ros tf2_geometry_msgs::tf2_geometry_msgs)
 install(TARGETS hover_at_depth
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+target_link_libraries(control_mux PUBLIC rclcpp::rclcpp steelhead_interfaces::steelhead_interfaces geometry_msgs::geometry_msgs)
+install(TARGETS control_mux
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+target_link_libraries(assisted_teleop_controller PUBLIC
+  rclcpp::rclcpp
+  steelhead_interfaces::steelhead_interfaces
+  geometry_msgs::geometry_msgs
+  sensor_msgs::sensor_msgs
+  nav_msgs::nav_msgs
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${marine_acoustic_msgs_TARGETS}
+)
+install(TARGETS assisted_teleop_controller
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -154,6 +191,9 @@ if(BUILD_TESTING)
   find_package(launch_testing_ament_cmake REQUIRED)
   add_launch_test(
     test/test_thrust_allocator_launch.py
+  )
+  add_launch_test(
+    test/test_assisted_nav_launch.py
   )
 endif()
 

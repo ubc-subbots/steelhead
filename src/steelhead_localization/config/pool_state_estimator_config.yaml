@@ -1,4 +1,4 @@
-### Pool UKF config file (IMU + Water Linked DVL) ###
+### Pool UKF config file (IMU + Water Linked DVL + MS5837 Depth) ###
 /steelhead/controls/ukf/state_estimator:
     ros__parameters:
         frequency: 50.0
@@ -20,6 +20,7 @@
         # Sensor inputs for pool runs.
         imu0: /steelhead/drivers/imu/out
         twist0: /steelhead/drivers/dvl/twist
+        pose0: /steelhead/drivers/depth/pose
 
         # bno085_imu_publisher.py currently leaves angular_velocity unset/zero,
         # so only fuse orientation (roll, pitch, yaw).
@@ -42,6 +43,17 @@
                         false, false, false]  # Acceleration
         twist0_queue_size: 5
         twist0_nodelay: false
+
+        # MS5837 depth sensor Z in odom (negative below surface).
+        pose0_config: [false, false, true,   # Position (Z only)
+                       false, false, false,  # Orientation
+                       false, false, false,  # Linear Velocity
+                       false, false, false,  # Angular Velocity
+                       false, false, false]  # Acceleration
+        pose0_queue_size: 5
+        pose0_nodelay: false
+        pose0_differential: false
+        pose0_relative: false
 
         use_control: false
         stamped_control: false

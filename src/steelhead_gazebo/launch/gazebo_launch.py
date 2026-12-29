@@ -120,6 +120,8 @@ def generate_launch_description():
             "/front_camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
             "/bottom_camera/image@sensor_msgs/msg/Image[gz.msgs.Image",
             "/bottom_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
+            "/hook_camera/image@sensor_msgs/msg/Image[gz.msgs.Image",
+            "/hook_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             "/world/competition/create@ros_gz_interfaces/srv/SpawnEntity",
         ],
         remappings=[
@@ -139,6 +141,11 @@ def generate_launch_description():
             (
                 "/bottom_camera/camera_info",
                 "/steelhead/drivers/bottom_camera/camera_info",
+            ),
+            ("/hook_camera/image", "/steelhead/drivers/hook_camera/image_raw"),
+            (
+                "/hook_camera/camera_info",
+                "/steelhead/drivers/hook_camera/camera_info",
             ),
         ],
         output="screen",

@@ -18,3 +18,24 @@
     force_yaw_p: 60.0
     force_yaw_i: 0.0
     force_yaw_d: 0.0
+    vel_x_p: 20.0
+    vel_x_i: 2.0
+    vel_x_d: 0.0
+    vel_y_p: 20.0
+    vel_y_i: 2.0
+    vel_y_d: 0.0
+    vel_z_p: 25.0
+    vel_z_i: 3.0
+    vel_z_d: 0.0
+    kp_xy_pos: 1.2
+    kp_z_pos: 1.0
+    max_vx: 1.0
+    max_vy: 0.8
+    max_vz: 0.5
+    max_hold_vel: 0.5
+    max_force_x: 30.0
+    max_force_y: 30.0
+    max_force_z: 30.0
+    max_torque_x: 20.0
+    max_torque_y: 20.0
+    max_torque_z: 20.0
