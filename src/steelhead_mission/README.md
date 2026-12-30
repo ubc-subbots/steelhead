@@ -12,6 +12,14 @@ To launch the `mission_runner` node with a specific mission XML file (defaults t
 
     ros2 launch steelhead_mission mission_runner_launch.py mission:=gate_only.xml
 
+### Running Reactive Tasks (On-Demand via Keyboard)
+
+To run `mission_runner` as a persistent reactive task server that accepts task IDs on `/steelhead/mission/task` and supports instant preemption via `control_mux`:
+
+    ros2 launch steelhead_mission mission_runner_launch.py mission:=reactive_tasks.xml reactive_mode:=true
+    
+Pair with `ros2 run steelhead_teleop task_keyboard_control` to trigger and abort tasks from the keyboard.
+
 ### Running in Gazebo
 
 To run the Gazebo competition task simulations driven by `mission_runner`:
@@ -31,7 +39,8 @@ All task nodes are compiled into `libsteelhead_mission_tasks.so` and registered 
 
 - `<Gate>` : Front-camera YOLO alignment and forward drive through the gate.
 - `<DriveFor>` : Timed open-loop wrench command.
-- `<SimpleWaypointNav>` : Publishes a single target waypoint to `controls/waypoint_marker/set` and waits for `controls/waypoint_marker/current_goal` to report completion. 
+- `<SimpleWaypointNav>` : Publishes a single target waypoint to `controls/waypoint_marker/set` and waits for `controls/waypoint_marker/current_goal` to report completion. Supports optional `keep_xy`, `keep_depth`, and `keep_yaw` ports to latch current odometry.
+- `<RelativeWaypointNav>` : Transforms body-frame `(dx, dy)` offsets into `odom` using current odometry yaw, applies `dz` and `dyaw`, publishes the target waypoint to `controls/waypoint_marker/set`, and holds current odometry on halt.
 
 ## Creating a New Mission XML
 
@@ -176,6 +185,9 @@ Rebuild `steelhead_mission` and reference `<MyTask>` directly in your mission XM
   - `mission_file` (`string`, default `"gate_only.xml"`) : Filename in `steelhead_mission/missions/` or absolute path to a BehaviorTree.CPP v4 XML file.
   - `tick_rate_hz` (`double`, default `20.0`) : Frequency at which the behavior tree is ticked.
   - `groot_port` (`int`, default `1667`) : TCP port for `BT::Groot2Publisher` live monitoring (`0` disables Groot2).
+  - `reactive_mode` (`bool`, default `false`) : When `true`, registers all trees in `mission_file`, waits for task IDs on `mission/task`, requests `ControlMode::AUTO`, preempts on mode exit, and returns to `ASSISTED` when a task finishes.
+  - `mode_ack_timeout_sec` (`double`, default `1.5`) : Timeout waiting for `control_mux` to confirm `AUTO` mode after a task trigger.
+  - `stage_timeout_sec` (`double`, default `1.5`) : Timeout waiting for odometry and `waypoint_marker` to acknowledge a current-pose hold waypoint before requesting `AUTO`.
 
 ## Contributors
 

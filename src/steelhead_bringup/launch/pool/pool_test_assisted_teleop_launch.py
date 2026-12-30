@@ -189,6 +189,34 @@ def generate_launch_description():
         }.items(),
     )
 
+    waypoint_marker = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_controls"),
+                "launch",
+                "waypoint_marker_launch.py",
+            )
+        ),
+        launch_arguments={"use_sim_time": "false"}.items(),
+        condition=IfCondition(LaunchConfiguration("use_reactive_tasks")),
+    )
+
+    mission_runner = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(
+                get_package_share_directory("steelhead_mission"),
+                "launch",
+                "mission_runner_launch.py",
+            )
+        ),
+        launch_arguments={
+            "mission": "reactive_tasks.xml",
+            "reactive_mode": "true",
+            "use_sim_time": "false",
+        }.items(),
+        condition=IfCondition(LaunchConfiguration("use_reactive_tasks")),
+    )
+
     ld.add_action(robot_arg)
     ld.add_action(use_dvl_arg)
     ld.add_action(record_bag_arg)
@@ -204,5 +232,7 @@ def generate_launch_description():
     ld.add_action(pid_controller)
     ld.add_action(assisted_controller)
     ld.add_action(controller_teleop)
+    ld.add_action(waypoint_marker)
+    ld.add_action(mission_runner)
 
     return ld

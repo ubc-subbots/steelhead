@@ -22,6 +22,10 @@ namespace mission
       angle_tolerance_(0.1),
       duration_(0.0),
       waypoint_type_(steelhead_interfaces::msg::Waypoint::PASSTHROUGH),
+      keep_xy_(false),
+      keep_depth_(false),
+      keep_yaw_(false),
+      goal_published_(false),
       goal_acknowledged_(false)
     {
         waypoint_set_pub_ = node_->create_publisher<steelhead_interfaces::msg::Waypoint>(
@@ -49,6 +53,18 @@ namespace mission
             BT::InputPort<double>("roll", 0.0, "Target roll orientation (rad)"),
             BT::InputPort<double>("pitch", 0.0, "Target pitch orientation (rad)"),
             BT::InputPort<double>("yaw", 0.0, "Target yaw orientation (rad)"),
+            BT::InputPort<bool>(
+                "keep_xy",
+                false,
+                "Latch target X and Y from current odometry instead of ports x and y"),
+            BT::InputPort<bool>(
+                "keep_depth",
+                false,
+                "Latch target Z from current odometry instead of port z"),
+            BT::InputPort<bool>(
+                "keep_yaw",
+                false,
+                "Latch target yaw from current odometry instead of port yaw"),
             BT::InputPort<double>("pos_tolerance", 0.2, "Tolerable position distance from target (m)"),
             BT::InputPort<double>("angle_tolerance", 0.1, "Tolerable orientation error from target (rad)"),
             BT::InputPort<double>(
@@ -81,6 +97,13 @@ namespace mission
         getInput("angle_tolerance", angle_tolerance_);
         getInput("duration", duration_);
 
+        keep_xy_ = false;
+        keep_depth_ = false;
+        keep_yaw_ = false;
+        getInput("keep_xy", keep_xy_);
+        getInput("keep_depth", keep_depth_);
+        getInput("keep_yaw", keep_yaw_);
+
         if (duration_ > 0.0)
         {
             waypoint_type_ = steelhead_interfaces::msg::Waypoint::STABILIZE;
@@ -91,10 +114,75 @@ namespace mission
             waypoint_type_ = steelhead_interfaces::msg::Waypoint::PASSTHROUGH;
         }
 
-        target_waypoint_ = buildTargetWaypoint();
         latest_goal_.reset();
+        goal_published_ = false;
         goal_acknowledged_ = false;
+        wait_start_time_ = std::chrono::steady_clock::now();
+
+        if ((keep_xy_ || keep_depth_ || keep_yaw_) && !latest_odom_)
+        {
+            RCLCPP_INFO(
+                node_->get_logger(),
+                "[SimpleWaypointNav] '%s' waiting for odometry before latching target.",
+                this->name().c_str()
+            );
+            return BT::NodeStatus::RUNNING;
+        }
+
+        if (!latchAndPublishGoal())
+        {
+            return BT::NodeStatus::FAILURE;
+        }
+
+        return BT::NodeStatus::RUNNING;
+    }
+
+
+    bool SimpleWaypointNav::latchAndPublishGoal()
+    {
+        if (keep_xy_ || keep_depth_ || keep_yaw_)
+        {
+            if (!latest_odom_)
+            {
+                return false;
+            }
+
+            if (keep_xy_)
+            {
+                target_x_ = latest_odom_->pose.pose.position.x;
+                target_y_ = latest_odom_->pose.pose.position.y;
+            }
+
+            if (keep_depth_)
+            {
+                target_z_ = latest_odom_->pose.pose.position.z;
+            }
+
+            if (keep_yaw_)
+            {
+                const auto & oq = latest_odom_->pose.pose.orientation;
+                tf2::Quaternion q(oq.x, oq.y, oq.z, oq.w);
+                if (q.length2() < 1e-12)
+                {
+                    RCLCPP_ERROR(
+                        node_->get_logger(),
+                        "[SimpleWaypointNav] '%s' received degenerate odometry quaternion.",
+                        this->name().c_str()
+                    );
+                    return false;
+                }
+                q.normalize();
+                double cur_roll = 0.0;
+                double cur_pitch = 0.0;
+                double cur_yaw = 0.0;
+                tf2::Matrix3x3(q).getRPY(cur_roll, cur_pitch, cur_yaw);
+                target_yaw_ = cur_yaw;
+            }
+        }
+
+        target_waypoint_ = buildTargetWaypoint();
         last_publish_time_ = node_->now();
+        goal_published_ = true;
         waypoint_set_pub_->publish(target_waypoint_);
 
         RCLCPP_INFO(
@@ -109,12 +197,36 @@ namespace mission
             duration_
         );
 
-        return BT::NodeStatus::RUNNING;
+        return true;
     }
 
 
     BT::NodeStatus SimpleWaypointNav::onRunning()
     {
+        if (!goal_published_)
+        {
+            if (!latest_odom_)
+            {
+                const double elapsed = std::chrono::duration<double>(
+                    std::chrono::steady_clock::now() - wait_start_time_).count();
+                if (elapsed >= ODOM_WAIT_TIMEOUT_SEC)
+                {
+                    RCLCPP_ERROR(
+                        node_->get_logger(),
+                        "[SimpleWaypointNav] '%s' timed out waiting for odometry.",
+                        this->name().c_str()
+                    );
+                    return BT::NodeStatus::FAILURE;
+                }
+                return BT::NodeStatus::RUNNING;
+            }
+
+            if (!latchAndPublishGoal())
+            {
+                return BT::NodeStatus::FAILURE;
+            }
+        }
+
         if (latest_goal_ && matchesTargetWaypoint(*latest_goal_))
         {
             goal_acknowledged_ = true;

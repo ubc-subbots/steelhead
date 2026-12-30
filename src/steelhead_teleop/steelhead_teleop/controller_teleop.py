@@ -47,6 +47,9 @@ class ControllerTeleop(Node):
         self.depth_nudge_step = float(
             self.declare_parameter("depth_nudge_step", 0.1).value
         )
+        self.stick_override_auto = bool(
+            self.declare_parameter("stick_override_auto", True).value
+        )
 
         self.force_mags = list(
             self.declare_parameter("force_mags", [15.0, 15.0, 15.0]).value
@@ -255,6 +258,17 @@ class ControllerTeleop(Node):
 
         for action in self.mapper.update(msg):
             self.handle_action(action)
+
+        if (
+            self.stick_override_auto
+            and self.current_mode == ControlMode.AUTO
+            and self.mapper.has_active_motion()
+        ):
+            self.get_logger().info(
+                "Operator stick/trigger motion detected in AUTO; "
+                "preempting to ASSISTED."
+            )
+            self._publish_mode(ControlMode.ASSISTED)
 
     def _timer_callback(self):
         """Publishes active control output while the /joy stream is fresh."""

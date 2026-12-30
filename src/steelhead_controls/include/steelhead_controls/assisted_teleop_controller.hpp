@@ -173,6 +173,7 @@ namespace steelhead_controls
             const std::string DEFAULT_BASE_FRAME = "base_link";
             const std::string DEFAULT_DVL_FRAME = "dvl_link";
             const double STATE_PUBLISH_PERIOD_SEC = 0.1;
+            static constexpr double MAX_VERTICAL_TARGET_LEAD = 0.3;
 
             std::string base_frame_;
             double control_rate_hz_;

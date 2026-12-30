@@ -604,44 +604,141 @@ namespace steelhead_controls
             state_changed = true;
         }
 
+        const bool z_active = std::fabs(cmd.linear.z) > stick_deadband_;
+
         if (vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_DEPTH_LOCK &&
             sensors.depth_valid)
         {
-            if (!depth_latched_)
+            if (sensors.vel_valid)
             {
-                target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
-                depth_latched_ = true;
+                if (z_active)
+                {
+                    depth_latched_ = false;
+                    double cmd_vz = cmd.linear.z;
+                    if ((cmd_vz > 0.0 && sensors.current_depth <= min_depth_) ||
+                        (cmd_vz < 0.0 && sensors.current_depth >= max_depth_))
+                    {
+                        cmd_vz = 0.0;
+                    }
+                    target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
+                    sp.velocity_target.linear.z = cmd_vz;
+                    sp.feedforward.force.z = buoyancy_ff_;
+                    sp.z_mode = Setpoint::MODE_VELOCITY;
+                }
+                else
+                {
+                    if (!depth_latched_)
+                    {
+                        if (std::fabs(sensors.vel_z) > pos_hold_settle_speed_)
+                        {
+                            target_depth_ =
+                                std::clamp(sensors.current_depth, min_depth_, max_depth_);
+                            sp.velocity_target.linear.z = 0.0;
+                            sp.feedforward.force.z = buoyancy_ff_;
+                            sp.z_mode = Setpoint::MODE_VELOCITY;
+                            return state_changed;
+                        }
+                        target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
+                        depth_latched_ = true;
+                    }
+                    sp.pose_error.position.z = sensors.current_depth - target_depth_;
+                    sp.velocity_target.linear.z = 0.0;
+                    sp.feedforward.force.z = buoyancy_ff_;
+                    sp.z_mode = Setpoint::MODE_CASCADED;
+                }
             }
-            double prev_depth = target_depth_;
-            if (std::fabs(cmd.linear.z) > stick_deadband_)
+            else
             {
-                target_depth_ = std::clamp(
-                    target_depth_ - cmd.linear.z * dt, min_depth_, max_depth_);
+                if (!depth_latched_)
+                {
+                    target_depth_ = std::clamp(sensors.current_depth, min_depth_, max_depth_);
+                    depth_latched_ = true;
+                }
+                if (z_active)
+                {
+                    const double clamped_depth =
+                        std::clamp(sensors.current_depth, min_depth_, max_depth_);
+                    target_depth_ = std::clamp(
+                        target_depth_ - cmd.linear.z * dt, min_depth_, max_depth_);
+                    target_depth_ = std::clamp(
+                        target_depth_,
+                        std::max(min_depth_, clamped_depth - MAX_VERTICAL_TARGET_LEAD),
+                        std::min(max_depth_, clamped_depth + MAX_VERTICAL_TARGET_LEAD));
+                }
+                sp.pose_error.position.z = sensors.current_depth - target_depth_;
+                sp.velocity_target.linear.z = 0.0;
+                sp.feedforward.force.z = buoyancy_ff_;
+                sp.z_mode = Setpoint::MODE_POSITION;
             }
-            sp.pose_error.position.z = sensors.current_depth - target_depth_;
-            sp.velocity_target.linear.z = -(target_depth_ - prev_depth) / dt;
-            sp.feedforward.force.z = buoyancy_ff_;
-            sp.z_mode = sensors.vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else if (
             vertical_mode_ == steelhead_interfaces::msg::AssistState::VERTICAL_ALTITUDE_LOCK &&
             sensors.dvl_alt_fresh)
         {
-            if (!alt_latched_)
+            if (sensors.vel_valid)
             {
-                target_altitude_ = std::clamp(current_altitude_, min_altitude_, max_altitude_);
-                alt_latched_ = true;
+                if (z_active)
+                {
+                    alt_latched_ = false;
+                    double cmd_vz = cmd.linear.z;
+                    if ((cmd_vz < 0.0 && current_altitude_ <= min_altitude_) ||
+                        (cmd_vz > 0.0 && current_altitude_ >= max_altitude_))
+                    {
+                        cmd_vz = 0.0;
+                    }
+                    target_altitude_ =
+                        std::clamp(current_altitude_, min_altitude_, max_altitude_);
+                    sp.velocity_target.linear.z = cmd_vz;
+                    sp.feedforward.force.z = buoyancy_ff_;
+                    sp.z_mode = Setpoint::MODE_VELOCITY;
+                }
+                else
+                {
+                    if (!alt_latched_)
+                    {
+                        if (std::fabs(sensors.vel_z) > pos_hold_settle_speed_)
+                        {
+                            target_altitude_ =
+                                std::clamp(current_altitude_, min_altitude_, max_altitude_);
+                            sp.velocity_target.linear.z = 0.0;
+                            sp.feedforward.force.z = buoyancy_ff_;
+                            sp.z_mode = Setpoint::MODE_VELOCITY;
+                            return state_changed;
+                        }
+                        target_altitude_ =
+                            std::clamp(current_altitude_, min_altitude_, max_altitude_);
+                        alt_latched_ = true;
+                    }
+                    sp.pose_error.position.z = target_altitude_ - current_altitude_;
+                    sp.velocity_target.linear.z = 0.0;
+                    sp.feedforward.force.z = buoyancy_ff_;
+                    sp.z_mode = Setpoint::MODE_CASCADED;
+                }
             }
-            double prev_alt = target_altitude_;
-            if (std::fabs(cmd.linear.z) > stick_deadband_)
+            else
             {
-                target_altitude_ = std::clamp(
-                    target_altitude_ + cmd.linear.z * dt, min_altitude_, max_altitude_);
+                if (!alt_latched_)
+                {
+                    target_altitude_ =
+                        std::clamp(current_altitude_, min_altitude_, max_altitude_);
+                    alt_latched_ = true;
+                }
+                if (z_active)
+                {
+                    const double clamped_alt =
+                        std::clamp(current_altitude_, min_altitude_, max_altitude_);
+                    target_altitude_ = std::clamp(
+                        target_altitude_ + cmd.linear.z * dt, min_altitude_, max_altitude_);
+                    target_altitude_ = std::clamp(
+                        target_altitude_,
+                        std::max(min_altitude_, clamped_alt - MAX_VERTICAL_TARGET_LEAD),
+                        std::min(max_altitude_, clamped_alt + MAX_VERTICAL_TARGET_LEAD));
+                }
+                sp.pose_error.position.z = target_altitude_ - current_altitude_;
+                sp.velocity_target.linear.z = 0.0;
+                sp.feedforward.force.z = buoyancy_ff_;
+                sp.z_mode = Setpoint::MODE_POSITION;
             }
-            sp.pose_error.position.z = target_altitude_ - current_altitude_;
-            sp.velocity_target.linear.z = (target_altitude_ - prev_alt) / dt;
-            sp.feedforward.force.z = buoyancy_ff_;
-            sp.z_mode = sensors.vel_valid ? Setpoint::MODE_CASCADED : Setpoint::MODE_POSITION;
         }
         else
         {

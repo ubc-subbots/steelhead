@@ -2,6 +2,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -23,6 +24,12 @@ def generate_launch_description():
         description="TCP port for Groot2 live monitoring (0 to disable)",
     )
 
+    reactive_mode_arg = DeclareLaunchArgument(
+        "reactive_mode",
+        default_value="false",
+        description="Wait for task triggers on mission/task instead of running once",
+    )
+
     mission_runner = Node(
         package="steelhead_mission",
         executable="mission_runner",
@@ -32,8 +39,15 @@ def generate_launch_description():
         parameters=[
             {
                 "mission_file": LaunchConfiguration("mission"),
-                "use_sim_time": LaunchConfiguration("use_sim_time"),
-                "groot_port": LaunchConfiguration("groot_port"),
+                "use_sim_time": ParameterValue(
+                    LaunchConfiguration("use_sim_time"), value_type=bool
+                ),
+                "groot_port": ParameterValue(
+                    LaunchConfiguration("groot_port"), value_type=int
+                ),
+                "reactive_mode": ParameterValue(
+                    LaunchConfiguration("reactive_mode"), value_type=bool
+                ),
             }
         ],
     )
@@ -43,6 +57,7 @@ def generate_launch_description():
             mission_arg,
             use_sim_time_arg,
             groot_port_arg,
+            reactive_mode_arg,
             mission_runner,
         ]
     )
