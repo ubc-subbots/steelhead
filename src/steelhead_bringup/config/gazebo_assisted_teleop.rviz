@@ -11,6 +11,7 @@ Panels:
         - /Front Camera1
         - /Bottom Camera1
         - /Hook Camera1
+        - /Course Minimap1
       Splitter Ratio: 0.5
     Tree Height: 70
   - Class: rviz_common/Selection
@@ -267,6 +268,21 @@ Visualization Manager:
         Transport Override: ""
         Value: /steelhead/drivers/hook_camera/image_raw
       Value: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: Course Minimap
+      Normalize Range: false
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Transport Override: ""
+        Value: /steelhead/teleop/course_minimap
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
@@ -335,6 +351,8 @@ Visualization Manager:
     Saved: ~
 Window Geometry:
   Bottom Camera:
+    collapsed: false
+  Course Minimap:
     collapsed: false
   Displays:
     collapsed: false

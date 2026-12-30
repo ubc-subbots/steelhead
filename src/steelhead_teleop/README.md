@@ -137,6 +137,23 @@ where 'T/B/M' stand for 'Top', 'Bottom', and 'Middle', and 'L/R' stand for 'Left
     - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Live mode feedback from `control_mux`
     - `/steelhead/mission/state` (`std_msgs/msg/String`) : Deduplicated task runner status updates
 
+- `course_minimap` : Renders a GTA V-style radar minimap image of the UAE competition course (`10 m x 6 m` pool, launch zone, harbour gate, pier/hull wall, search grid + props, yellow pipeline + valve/socket) with live robot heading, breadcrumb trail, active waypoint route, and bottom telemetry HUD for docking inside RViz.
+    ### Subscribed Topics
+    - `/steelhead/controls/ukf/odometry/filtered` (`nav_msgs/msg/Odometry`) : Filtered robot pose for icon, rotation, trail, and HUD telemetry (configurable via `odom_topic`)
+    - `/steelhead/controls/waypoint_marker/goal_pose` (`geometry_msgs/msg/PoseStamped`) : Active waypoint target blip (configurable via `goal_topic`)
+    - `/steelhead/controls/waypoint_marker/path` (`nav_msgs/msg/Path`) : Active waypoint GPS route line (configurable via `path_topic`)
+    - `/steelhead/controls/active_mode` (`steelhead_interfaces/msg/ControlMode`, transient local) : Active mode pill on the HUD (configurable via `mode_topic`)
+    ### Published Topics
+    - `/steelhead/teleop/course_minimap` (`sensor_msgs/msg/Image`, `bgr8`) : Rendered minimap image (configurable via `image_topic`)
+    ### Key Parameters
+    - `heading_up` (`bool`, default `true`) : Heading-up GTA V radar (`true`) or fixed upright pool map (`false`)
+    - `width`, `height`, `hud_height` (`int`, defaults `480`, `480`, `64`) : Output image dimensions and bottom HUD height
+    - `pixels_per_meter` (`double`, default `52.0`) : Zoom level in heading-up mode
+    - `publish_rate` (`double`, default `15.0`) : Output frame rate (Hz)
+    - `trail_max_points`, `trail_min_dist` (`400`, `0.08`) : Breadcrumb trail history cap and minimum spacing (m)
+    - `goal_timeout_sec` (`double`, default `2.0`) : Hide stale waypoint route/blip after timeout (s)
+    - `show_labels`, `show_props` (`bool`, default `true`) : Toggle landmark labels and Zone 2 recovery prop dots
+
 
 ## Contributors
 

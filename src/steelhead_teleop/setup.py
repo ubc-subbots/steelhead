@@ -32,6 +32,7 @@ setup(
             "thruster_mapper_test = steelhead_teleop.thruster_mapper_test:main",
             "controller_teleop = steelhead_teleop.controller_teleop:main",
             "task_keyboard_control = steelhead_teleop.task_keyboard_control:main",
+            "course_minimap = steelhead_teleop.course_minimap:main",
         ],
     },
 )

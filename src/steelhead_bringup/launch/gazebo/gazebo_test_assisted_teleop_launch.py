@@ -31,7 +31,7 @@ def generate_launch_description():
     use_rviz_arg = DeclareLaunchArgument(
         "use_rviz",
         default_value="true",
-        description="Launch RViz with all camera perspectives",
+        description="Launch RViz with camera perspectives and the course minimap",
     )
 
     use_reactive_tasks_arg = DeclareLaunchArgument(
@@ -189,6 +189,15 @@ def generate_launch_description():
         )
     )
 
+    course_minimap = Node(
+        package="steelhead_teleop",
+        executable="course_minimap",
+        name="course_minimap",
+        output="screen",
+        parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("use_rviz")),
+    )
+
     rviz_config_file = os.path.join(
         get_package_share_directory("steelhead_bringup"),
         "config",
@@ -220,6 +229,7 @@ def generate_launch_description():
     ld.add_action(waypoint_marker)
     ld.add_action(mission_runner)
     ld.add_action(actuators_simulation)
+    ld.add_action(course_minimap)
     ld.add_action(rviz)
 
     return ld
