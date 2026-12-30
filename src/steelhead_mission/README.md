@@ -17,13 +17,7 @@ To launch the `mission_runner` node with a specific mission XML file (defaults t
 To run `mission_runner` as a persistent reactive task server that accepts task IDs on `/steelhead/mission/task` and supports instant preemption via `control_mux`:
 
     ros2 launch steelhead_mission mission_runner_launch.py mission:=reactive_tasks.xml reactive_mode:=true
-
-Built-in reactive tasks in `missions/reactive_tasks.xml`:
-- `dive_3m_forward_2m` : Dive to `z = -3.0` keeping current XY and yaw, then drive forward `2.0 m` in body frame (`+X`).
-- `sway_right_3_2m` : Sway right `3.2 m` in body frame (`-Y` in FLU).
-- `forward_4m_sway_right_3m` : Drive forward `4.0 m` in body frame, then sway right `3.0 m` (`-Y` in FLU).
-- `return_to_origin_and_surface` : Navigate to `(0, 0)` holding current depth and yaw, then surface to `z = 0.0` keeping yaw.
-
+    
 Pair with `ros2 run steelhead_teleop task_keyboard_control` to trigger and abort tasks from the keyboard.
 
 ### Running in Gazebo
