@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>steelhead_uwr</name>
+  <version>0.0.0</version>
+  <description>Autonomous runs for the EDGE Underwater Robotics Challenge</description>
+  <maintainer email="logan.fillo@gmail.com">logan</maintainer>
+  <license>TODO: License declaration</license>
+
+  <depend>geometry_msgs</depend>
+  <depend>marine_acoustic_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>python3-numpy</depend>
+  <depend>python3-opencv</depend>
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>steelhead_interfaces</depend>
+  <depend>steelhead_teleop</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-pynput</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rviz_default_plugins</exec_depend>
+  <exec_depend>steelhead_bringup</exec_depend>
+  <exec_depend>steelhead_controls</exec_depend>
+  <exec_depend>steelhead_gazebo</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

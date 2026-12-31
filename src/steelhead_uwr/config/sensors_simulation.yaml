@@ -1,0 +1,13 @@
+# The sensors of the robot in Gazebo. Its cameras have a perfect lens.
+/**:
+  ros__parameters:
+    has_dvl: false
+
+    # Where the cameras are, in metres from base_link
+    front_camera_x: 0.24
+    bottom_camera_x: 0.15
+    bottom_camera_z: -0.20
+
+    # How wide each camera can see, from left to right
+    front_camera_fov_deg: 80.0
+    bottom_camera_fov_deg: 80.0

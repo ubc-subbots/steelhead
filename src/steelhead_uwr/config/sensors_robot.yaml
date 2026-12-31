@@ -1,0 +1,18 @@
+# The sensors of the real robot.
+/**:
+  ros__parameters:
+    has_dvl: true
+    dvl_below_depth_sensor: 0.05
+
+    # Where the cameras are, in metres from base_link
+    front_camera_x: 0.24
+    bottom_camera_x: 0.15
+    bottom_camera_z: -0.20
+
+    # How wide each camera can see under water, from left to right, and how much its lens
+    # bends the picture. These come from steelhead_sensors/config/camera*_info.yaml.
+    # Nobody has checked them under water yet! The README explains how to do that.
+    front_camera_fov_deg: 97.6
+    front_camera_distortion: [-0.285612, 0.074357, 0.001040, 0.000544, -0.008095]
+    bottom_camera_fov_deg: 98.6
+    bottom_camera_distortion: [-0.237033, 0.036762, 0.008001, 0.000721, 0.0]

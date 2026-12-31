@@ -57,6 +57,12 @@ namespace steelhead_controls
         10,
         std::bind(&PidController::assisted_setpoint_update, this, _1));
 
+    auto_setpoint_sub_ =
+      create_subscription<steelhead_interfaces::msg::ControlSetpoint>(
+        "/steelhead/controls/auto/setpoint",
+        10,
+        std::bind(&PidController::auto_setpoint_update, this, _1));
+
     auto mode_qos = rclcpp::QoS(1).reliable().transient_local();
     active_mode_sub_ =
       create_subscription<steelhead_interfaces::msg::ControlMode>(
@@ -158,6 +164,13 @@ namespace steelhead_controls
     has_new_assisted_setpoint_ = true;
   }
 
+  void PidController::auto_setpoint_update(
+    const steelhead_interfaces::msg::ControlSetpoint::SharedPtr msg)
+  {
+    auto_setpoint_ = msg;
+    has_new_auto_setpoint_ = true;
+  }
+
   void PidController::active_mode_update(
     const steelhead_interfaces::msg::ControlMode::SharedPtr msg)
   {
@@ -171,6 +184,7 @@ namespace steelhead_controls
       resetAllPids();
       has_new_pose_ = false;
       has_new_assisted_setpoint_ = false;
+      has_new_auto_setpoint_ = false;
       has_last_pose_time_ = false;
     }
   }
@@ -208,12 +222,21 @@ namespace steelhead_controls
     }
     else if (active_mode_ == steelhead_interfaces::msg::ControlMode::AUTO)
     {
-      if (!cur_pose || !has_new_pose_)
+      if (auto_setpoint_ && has_new_auto_setpoint_)
+      {
+        has_new_auto_setpoint_ = false;
+        active_setpoint = auto_setpoint_;
+        use_setpoint = true;
+      }
+      else if (cur_pose && has_new_pose_)
+      {
+        has_new_pose_ = false;
+        use_pose = true;
+      }
+      else
       {
         return;
       }
-      has_new_pose_ = false;
-      use_pose = true;
     }
     else
     {

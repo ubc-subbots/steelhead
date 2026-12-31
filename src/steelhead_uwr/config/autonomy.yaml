@@ -1,0 +1,21 @@
+/**:
+  ros__parameters:
+    # Pool and props, in metres. Measure these at the venue.
+    pool_depth: 4.0         # With a DVL we measure it, and this only has to be close
+    floor_clearance: 0.4
+    distance_to_gate: 1.8   # From the middle of the launch zone. The gate run measures it
+    gate_width: 1.93        # Between the middles of the two posts
+    wall_length: 3.0
+    wall_height: 1.0        # Height of the red and green marks on the pier wall
+    wall_grid: 0.5          # Between two upright grid lines on the pier wall
+    line_contrast: 40.0     # How much darker than the wall the grid lines are, 0 to 255
+    pipe_height: 0.3        # Pipe above the floor, used until the pipe is measured
+    pipe_diameter: 0.05
+
+    # Low hue, saturation, value, then high hue, saturation, value (OpenCV scales).
+    # Red wraps around, so its low hue is above its high hue. We remove the tint of the
+    # water from the picture first, so these are the colours in clear water.
+    colours:
+      red: [168, 90, 80, 10, 255, 255]
+      green: [45, 120, 60, 90, 255, 255]
+      yellow: [20, 110, 80, 38, 255, 255]

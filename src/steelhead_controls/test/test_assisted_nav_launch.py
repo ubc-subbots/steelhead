@@ -10,7 +10,7 @@ import launch_testing.actions
 import pytest
 import rclpy
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseWithCovarianceStamped, Twist, Vector3, Wrench
+from geometry_msgs.msg import Pose, PoseWithCovarianceStamped, Twist, Vector3, Wrench
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from marine_acoustic_msgs.msg import Dvl
@@ -135,6 +135,13 @@ class TestAssistedNav(unittest.TestCase):
         )
         cls.manual_pub = cls.node.create_publisher(
             Wrench, "/steelhead/controls/manual/input_forces", 10
+        )
+
+        cls.pose_pub = cls.node.create_publisher(
+            Pose, "/steelhead/controls/input_pose", 10
+        )
+        cls.auto_setpoint_pub = cls.node.create_publisher(
+            ControlSetpoint, "/steelhead/controls/auto/setpoint", 10
         )
 
         cls.setpoint_sub = cls.node.create_subscription(
@@ -432,6 +439,39 @@ class TestAssistedNav(unittest.TestCase):
         self._set_control_mode(ControlMode.ESTOP)
         self._pump(0.15, lambda: self.manual_pub.publish(manual))
         assert self.latest_wrench.force.x == pytest.approx(0.0, abs=1e-4)
+
+    def test_06_auto_accepts_pose_or_setpoint(self):
+        """AUTO follows input_pose or auto/setpoint, whichever is published."""
+        self._set_control_mode(ControlMode.AUTO)
+        pose = Pose()
+        pose.position.x = 0.5
+        self._pump(0.3, lambda: self.pose_pub.publish(pose))
+        # force_x_p of piranha is 15.0
+        assert self.latest_wrench.force.x == pytest.approx(7.5, abs=0.1)
+
+        setpoint = ControlSetpoint()
+        setpoint.x_mode = ControlSetpoint.MODE_VELOCITY
+        setpoint.velocity_target.linear.x = -0.5
+        setpoint.velocity_measured_valid = True
+        self._pump(0.3, lambda: self.auto_setpoint_pub.publish(setpoint))
+        # vel_x_p of piranha is 20.0, and the integral adds a little
+        assert self.latest_wrench.force.x == pytest.approx(-10.0, abs=1.0)
+
+    def test_07_auto_setpoint_is_ignored_outside_auto(self):
+        """A leftover auto/setpoint does not move the robot in ASSISTED."""
+        self._reset_to_assisted_defaults()
+        setpoint = ControlSetpoint()
+        setpoint.x_mode = ControlSetpoint.MODE_VELOCITY
+        setpoint.velocity_target.linear.x = 0.5
+        setpoint.velocity_measured_valid = True
+        self._pump(
+            0.3,
+            lambda: (
+                self._publish_sensors(),
+                self.auto_setpoint_pub.publish(setpoint),
+            ),
+        )
+        assert self.latest_wrench.force.x == pytest.approx(0.0, abs=0.1)
 
 
 @launch_testing.post_shutdown_test()

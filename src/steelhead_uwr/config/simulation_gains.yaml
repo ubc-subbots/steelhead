@@ -1,0 +1,15 @@
+/steelhead/controls/pid_controller:
+  ros__parameters:
+    # Softer than the gains of piranha. In Gazebo the thrusters react a bit late, and with
+    # the normal gains the robot starts to wobble. All other gains stay the same.
+    force_roll_p: 3.5
+    force_roll_d: 2.0
+    force_pitch_p: 4.0
+    force_pitch_d: 2.2
+    force_yaw_p: 6.0
+    force_yaw_d: 3.2
+
+    # Without this the robot creeps on for up to a metre after a long key press, because the
+    # controller is still pushing.
+    vel_x_i: 0.0
+    vel_y_i: 0.0
