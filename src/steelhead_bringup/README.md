@@ -5,6 +5,8 @@ This package is for creating launch files and utilities needed for launching the
 
 ## Launch Files
 
+- `bag_record_launch.py` : Records all topics to a zstd-compressed rosbag under `/ssd/rosbags/<YYYY_MM_DD-HH_MM_SS>` (included by pool test launch files).
+
 - `barebones_gazebo_launch.py` : All-in-one launch file which launches everything necessary for keyboard operation WITHIN GAZEBO.
 
     - If the simulation is running really slow, try following the optimization guide in the steelhead_gazebo README.md.

@@ -32,7 +32,7 @@ def generate_launch_description():
     record_bag_arg = DeclareLaunchArgument(
         "record_bag",
         default_value="true",
-        description="Record all topics to a rosbag under ~/pool_test_bags",
+        description="Record all topics to a rosbag under /ssd/rosbags",
     )
 
     bag_record = IncludeLaunchDescription(

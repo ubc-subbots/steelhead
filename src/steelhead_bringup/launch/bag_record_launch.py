@@ -9,10 +9,8 @@ def generate_launch_description():
     """Record every topic to a compressed rosbag."""
     ld = LaunchDescription()
 
-    bag_dir = os.path.expanduser(
-        os.path.join(
-            "~", "pool_test_bags", datetime.now().strftime("%Y_%m_%d-%H_%M_%S")
-        )
+    bag_dir = os.path.join(
+        "/ssd", "rosbags", datetime.now().strftime("%Y_%m_%d-%H_%M_%S")
     )
 
     bag_record = ExecuteProcess(
